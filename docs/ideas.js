@@ -182,7 +182,7 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
           <button type="button" data-edit-idea="${esc(idea.id)}" aria-label="Upravit příspěvek" title="Upravit příspěvek">${editIcon}</button>
         </div>
       </div>
-      ${category.label === eventCategory ? `<button type="button" class="idea-plan" data-plan-idea="${esc(idea.id)}" aria-label="Naplánovat aktivitu: ${title}" title="Předvyplnit novou aktivitu">＋ Naplánovat</button>` : ''}
+      ${category.label === eventCategory ? `<button type="button" class="idea-plan" data-plan-idea="${esc(idea.id)}" aria-label="Naplánovat aktivitu: ${title}" title="Přidat tuto vzdělávací aktivitu do mé nástěnky">＋ Naplánovat</button>` : ''}
       </div>
     </article>`;
   }
