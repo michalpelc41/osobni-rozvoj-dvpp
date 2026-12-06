@@ -1,4 +1,4 @@
-import {createIdeasBoard} from './ideas.js?v=idea-elapsed-v1';
+import {createIdeasBoard} from './ideas.js?v=plan-inspiration-v1';
 import {createAttachmentController} from './attachments.js?v=20261106-attachments1';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -190,7 +190,7 @@ async function allRows(table,columns,order){let rows=[];for(let offset=0;;offset
 let loadRevision=0;
 let approvedTeamAccount = null;
 async function load(){const revision=++loadRevision,accountId=user?.id;if(demo){profiles=demoProfiles;try{activities=JSON.parse(localStorage.getItem('dvpp-demo-v1'))||structuredClone(samples)}catch{activities=structuredClone(samples)}}else if(user){const membership=await db.from('dvpp_team_members').select('approved').eq('user_id',user.id).maybeSingle();if(membership.error)throw Error('Nelze ověřit členství v týmu.');const approved=membership.data?.approved===true;$('#notice').hidden=approved;$('#notice').textContent=approved?'':'Váš účet čeká na schválení správcem týmu. Teprve poté uvidíte a přidáte společné aktivity.';$('#addButton').disabled=!approved;const [nextActivities,nextProfiles]=await Promise.all([allRows('dvpp_activities','*','id'),allRows('dvpp_profiles','id, display_name','id')]);if(revision!==loadRevision||accountId!==user?.id)return;activities=nextActivities;profiles=nextProfiles;approvedTeamAccount=approved?accountId:null;}else{activities=[];profiles=[];approvedTeamAccount=null;$('#notice').hidden=true;$('#addButton').disabled=false}updateOwners();$('#updated').textContent='Aktualizováno '+new Intl.DateTimeFormat('cs-CZ',{hour:'2-digit',minute:'2-digit'}).format(new Date());render()}
-function openEditor(id) {
+function openEditor(id, draft) {
   if (!user) {
     $('#auth').showModal();
     return;
@@ -201,6 +201,7 @@ function openEditor(id) {
   const form = $('#activityForm');
   const format = form.elements.format;
   format.querySelector('[data-legacy-format]')?.remove();
+  format.querySelector('[data-draft-format]')?.remove();
   form.reset();
 
   if (activity) {
@@ -213,9 +214,20 @@ function openEditor(id) {
     format.value = label;
   }
 
+  if (draft) {
+    if ([...format.options].some(option => option.value === draft.format)) {
+      format.value = draft.format;
+    } else {
+      const placeholder = new Option('Vyberte formu aktivity', '');
+      placeholder.dataset.draftFormat = '';
+      format.add(placeholder, 0);
+      format.value = '';
+    }
+  }
+
   $('#formError').textContent = '';
   $('#editorTitle').textContent = activity ? 'Upravit rozvojovou aktivitu' : 'Nová rozvojová aktivita';
-  const defaults = {activity_date: today(), cost: 0};
+  const defaults = {activity_date: today(), cost: 0, ...draft};
   for (const name of ['id', 'title', 'activity_date', 'location', 'url', 'description', 'cost', 'reflection', 'rating']) {
     form.elements[name].value = activity?.[name] ?? defaults[name] ?? '';
   }
@@ -475,5 +487,6 @@ const ideas = createIdeasBoard({
   toast,
   richPrefix,
   cleanRichHtml: cleanReflectionHtml,
+  planActivity: draft => openEditor(undefined, draft),
 });
 init();
