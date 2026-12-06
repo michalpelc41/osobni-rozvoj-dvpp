@@ -743,9 +743,14 @@ body:not(.signed-out) {
 .idea-card .idea-plan {
   align-self: flex-start;
   padding: 5px 8px;
-  margin-bottom: 12px;
+  margin: 0;
   font-size: 12px;
   font-weight: 500;
   border-radius: 0;
   color: #00625b;
+  background: #e4f4f1;
+  border-color: #cee9e4;
 }
+.idea-card .idea-plan:hover { background: #d3eeea; }
+.idea-card .cardfoot { flex-wrap: wrap; }
+#deleteIdeaFromEditor { margin-right: auto; color: #921d1d; }

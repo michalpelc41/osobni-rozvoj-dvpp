@@ -7,7 +7,6 @@ const categoryOf = idea => eventFormats.has(idea.format) ||
 
 const storageKey = 'dvpp-demo-ideas';
 const editIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5-12 12-6 1 1-6Z"/><path d="m14 5 5 5"/></svg>';
-const deleteIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg>';
 
 export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUrl, person, userIcon, calendarIcon, date, today, toast, richPrefix, cleanRichHtml, planActivity}) {
   const $ = id => document.getElementById(id);
@@ -27,6 +26,7 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
   const save = $('saveIdea');
   const deleteDialog = $('deleteIdeaDialog');
   const confirmDelete = $('confirmIdeaDelete');
+  const deleteFromEditor = $('deleteIdeaFromEditor');
 
   let account = null;
   let rows = [];
@@ -177,13 +177,13 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
       <p class="card-format idea-category idea-category--${category.style}">${category.label}</p>
       ${eventDate ? `<time class="meta-item idea-date" datetime="${esc(eventDate)}">${calendarIcon}<span>${esc(date(eventDate))}</span>${elapsed ? '<span class="idea-elapsed">proběhlo</span>' : ''}</time>` : ''}
       <div class="idea-description">${renderDescription(idea.description)}</div>
-      ${category.label === eventCategory ? `<button type="button" class="idea-plan" data-plan-idea="${esc(idea.id)}" aria-label="Naplánovat aktivitu: ${title}" title="Předvyplnit novou aktivitu">＋ Naplánovat</button>` : ''}
       <div class="cardfoot"><div class="person">${userIcon}<span>${esc(author)}</span>
         <div class="cardactions">
           <button type="button" data-edit-idea="${esc(idea.id)}" aria-label="Upravit příspěvek" title="Upravit příspěvek">${editIcon}</button>
-          <button type="button" data-delete-idea="${esc(idea.id)}" aria-label="Smazat příspěvek" title="Smazat příspěvek">${deleteIcon}</button>
         </div>
-      </div></div>
+      </div>
+      ${category.label === eventCategory ? `<button type="button" class="idea-plan" data-plan-idea="${esc(idea.id)}" aria-label="Naplánovat aktivitu: ${title}" title="Předvyplnit novou aktivitu">＋ Naplánovat</button>` : ''}
+      </div>
     </article>`;
   }
 
@@ -244,6 +244,7 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
     description.innerHTML = idea ? renderDescription(idea.description) : '';
     descriptionRange = null;
     editingId = idea?.id ?? null;
+    deleteFromEditor.hidden = !idea;
     $('ideaError').textContent = '';
     $('ideaEditorTitle').textContent = idea ? 'Upravit příspěvek' : 'Přidat inspiraci na nástěnku';
     if (idea) {
@@ -282,7 +283,7 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
   cards.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button || !account || busy || loading) return;
-    const idea = rows.find(row => row.id === (button.dataset.planIdea ?? button.dataset.editIdea ?? button.dataset.deleteIdea));
+    const idea = rows.find(row => row.id === (button.dataset.planIdea ?? button.dataset.editIdea));
     if (!idea) return;
     if (button.dataset.planIdea) {
       const text = document.createElement('template');
@@ -296,13 +297,17 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
         url: safeUrl(idea.url),
       });
     } else if (button.dataset.editIdea) openEditor(idea);
-    else {
-      deletingId = idea.id;
-      $('deleteIdeaName').textContent = idea.title;
-      $('deleteIdeaError').textContent = '';
-      deleteDialog.showModal();
-    }
   });
+
+  deleteFromEditor.onclick = () => {
+    if (!account || busy || loading || !editingId) return;
+    const idea = rows.find(row => row.id === editingId);
+    if (!idea) return;
+    deletingId = idea.id;
+    $('deleteIdeaName').textContent = idea.title;
+    $('deleteIdeaError').textContent = '';
+    deleteDialog.showModal();
+  };
 
   form.onsubmit = async event => {
     event.preventDefault();
@@ -382,6 +387,8 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
       if (getAccount() !== owner) return;
       rows = rows.filter(idea => idea.id !== id);
       deleteDialog.close();
+      editor.close();
+      editingId = null;
       render();
       toast('Příspěvek byl smazán.');
     } catch {
