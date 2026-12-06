@@ -1,4 +1,3 @@
-import {createIdeaReview} from './idea-review.js?v=review-polish-v1';
 import {createIdeasBoard} from './ideas.js?v=idea-elapsed-v1';
 import {createAttachmentController} from './attachments.js?v=20261106-attachments1';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -169,14 +168,8 @@ function renderBoardSummary(list) {
   : ' · rozvojové aktivity celého týmu DVPP';
 }
 function render(){
- if(tab === 'review' && !getReviewAccount()) tab = 'board';
  syncAuthView();
  ideas.show(tab === 'ideas');
- review.show(tab === 'review');
- if(tab === 'review'){
-  $('#activityFilters').hidden=true;
-  $('#addButton').hidden=true;
- }
 const list=filtered();const n=list.length,done=list.filter(a=>state(a)==='done').length;$('#total').textContent=n;$('#people').textContent=new Set(list.map(a=>a.user_id)).size;$('#reflections').textContent=done;$('#reflectionRate').textContent=n?Math.round(done/n*100)+' % z vybraných aktivit':'Zatím žádné aktivity';$('#cost').textContent=money(list.reduce((s,a)=>s+Number(a.cost),0));renderBoardSummary(list);$('#board').hidden=tab!=='board';$('#stats').hidden=tab!=='stats';$$('[data-tab]').forEach(button => {
   const active = button.dataset.tab === tab;
   button.classList.toggle('active', active);
@@ -483,6 +476,4 @@ const ideas = createIdeasBoard({
   richPrefix,
   cleanRichHtml: cleanReflectionHtml,
 });
-const getReviewAccount = () => !demo && user?.email?.toLowerCase() === 'pelc@kcv.cz' ? getIdeasAccount() : null;
-const review = createIdeaReview({getAccount: getReviewAccount, getDb: () => db, esc, safeUrl, toast});
 init();
