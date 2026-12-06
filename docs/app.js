@@ -182,7 +182,11 @@ function updateOwners() {
  const account = approvedTeamAccount;
  const selected = account !== ownerFilterAccount ? account ?? '' : owner.value;
  ownerFilterAccount = account;
- owner.innerHTML = '<option value="">Všichni garanti</option>' + profiles.map(profile =>
+ const surname = profile => profile.display_name.trim().split(/\s+/).at(-1) || '';
+ const sortedProfiles = [...profiles].sort((a, b) =>
+  surname(a).localeCompare(surname(b), 'cs') ||
+  a.display_name.localeCompare(b.display_name, 'cs'));
+ owner.innerHTML = '<option value="">Všichni garanti</option>' + sortedProfiles.map(profile =>
   `<option value="${esc(profile.id)}">${esc(profile.display_name)}</option>`).join('');
  owner.value = profiles.some(profile => profile.id === selected) ? selected : '';
 }

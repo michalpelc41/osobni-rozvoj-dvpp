@@ -754,3 +754,5 @@ body:not(.signed-out) {
 .idea-card .idea-plan:hover { background: #d3eeea; }
 .idea-card .cardfoot { flex-wrap: wrap; }
 #deleteIdeaFromEditor { margin-right: auto; color: #921d1d; }
+
+.ideas-intro { margin: 12px 0 16px; }
