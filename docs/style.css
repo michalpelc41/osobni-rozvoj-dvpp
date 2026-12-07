@@ -852,3 +852,25 @@ body:not(.signed-out) {
   text-decoration: none;
   font-weight: 500;
 }
+
+/* Keep the reflection, its heading and help together in activity details. */
+#detailContent .detail-reflection {
+  margin: 20px 0;
+  padding: 16px;
+  background: #e4f4f0;
+  border: 1px solid #c4e3d8;
+}
+#detailContent .detail-reflection-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 0;
+}
+.reflection-heading-icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  margin-top: 1px;
+}
+#detailContent .detail-reflection .formatted-reflection { margin: 10px 0 16px; }
+#detailContent .detail-reflection .reflection-help-link { margin-bottom: 0; }
