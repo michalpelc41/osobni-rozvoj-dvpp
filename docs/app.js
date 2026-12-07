@@ -254,7 +254,7 @@ function cleanReflectionHtml(html, allowColors = false){
   if (allowColors && ['SPAN', 'FONT'].includes(node.tagName)) {
     const colorNode = document.createElement('span');
     colorNode.style.color = node.tagName === 'FONT' ? node.getAttribute('color') : node.style.color;
-    const palette = {'rgb(48,172,161)': '#30aca1', 'rgb(36,95,168)': '#245fa8', 'rgb(0,0,0)': '#000000'};
+    const palette = {'rgb(48,172,161)': '#30aca1', 'rgb(54,157,149)': '#369d95', 'rgb(36,95,168)': '#245fa8', 'rgb(0,0,0)': '#000000'};
     const color = palette[colorNode.style.color.replace(/\s+/g, '').toLowerCase()];
     return color ? `<span style="color:${color}">${content}</span>` : content;
   }
