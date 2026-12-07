@@ -801,10 +801,10 @@ body:not(.signed-out) {
   font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 3px;
-  color: #00625b;
+  color: #018B82;
 }
 #ideaDetail { border-radius: 0; }
-#ideaDetailContent .idea-description { white-space: pre-wrap; overflow-wrap: anywhere; margin: 16px 0; }
+#ideaDetailContent .idea-description { white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0 12px; }
 #ideaDetailTitle { overflow-wrap: anywhere; }
 .idea-detail-date { color: #00625b; }
 .idea-editor-guidance {
@@ -823,7 +823,7 @@ body:not(.signed-out) {
   flex-wrap: wrap;
   gap: 0 15px;
   margin: 0;
-  padding: 12px 16px;
+  padding: 12px 21px;
   font-size: 15.1px;
   font-weight: 500;
   color: #005842;
@@ -834,11 +834,14 @@ body:not(.signed-out) {
 .idea-card .idea-category, #ideaDetail .idea-category { display: inline-flex; align-items: center; gap: 5px; }
 .idea-card .idea-category svg, #ideaDetail .idea-category svg { width: 1em; height: 1em; flex: none; }
 
-.idea-toggle > svg { width: 16px; height: 16px; flex: none; }
+.idea-toggle-label { display: inline-flex; align-items: center; gap: 4px; }
+.idea-toggle-label > svg { width: 16px; height: 16px; flex: none; }
 #showIdeaResources:checked { background: #19477d; border-color: #19477d; }
 #ideaDetailContent .dialoghead { margin-bottom: 6px; }
 #ideaDetailTitle { margin: 0; }
-#ideaDetailContent .idea-category { margin-top: 0; }
+#ideaDetailContent .idea-category { margin: 0 0 6px; }
+.idea-detail-author { display: flex; align-items: center; gap: 6px; margin: 0 0 14px; font-size: 12px; }
+.idea-detail-author svg { width: 16px; height: 16px; flex: none; }
 .idea-source-button {
   display: inline-flex;
   align-items: center;

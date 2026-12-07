@@ -181,7 +181,6 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
     const eventDate = category.label === eventCategory ? idea.event_date : null;
     const elapsed = Boolean(eventDate && eventDate < day);
     const url = safeUrl(idea.url);
-    const author = authorName(idea.author_id);
     const title = esc(idea.title);
     const heading = url
       ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${title}</a>`
@@ -191,11 +190,9 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
       ${renderCategory(category.label)}
       ${eventDate ? `<time class="meta-item idea-date" datetime="${esc(eventDate)}">${calendarIcon}<span>${esc(date(eventDate))}</span>${elapsed ? '<span class="idea-elapsed">proběhlo</span>' : ''}</time>` : ''}
       <div class="idea-description idea-description--preview">${renderDescription(idea.description)}</div>
-      <button type="button" class="idea-more" data-detail-idea="${esc(idea.id)}" aria-label="Více informací: ${title}" aria-haspopup="dialog" aria-controls="ideaDetail">Více informací</button>
-      <div class="cardfoot"><div class="person">${userIcon}<span>${esc(author)}</span>
-        <div class="cardactions">
+      <button type="button" class="idea-more" data-detail-idea="${esc(idea.id)}" aria-label="Zobrazit popis: ${title}" aria-haspopup="dialog" aria-controls="ideaDetail">Zobrazit popis</button>
+      <div class="cardfoot"><div class="cardactions">
           <button type="button" data-edit-idea="${esc(idea.id)}" aria-label="Upravit příspěvek" title="Upravit příspěvek">${editIcon}</button>
-        </div>
       </div>
       ${category.label === eventCategory && !elapsed ? `<button type="button" class="idea-plan" data-plan-idea="${esc(idea.id)}" aria-label="Naplánovat aktivitu: ${title}" title="Přidat tuto vzdělávací aktivitu do mé nástěnky">＋ Naplánovat</button>` : ''}
       </div>
@@ -311,6 +308,7 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
         ${renderCategory(categoryOf(idea))}
         ${eventDate ? `<p class="idea-detail-date">${esc(date(eventDate))}${eventDate < today() ? ' · proběhlo' : ''}</p>` : ''}
         <div class="idea-description">${renderDescription(idea.description)}</div>
+        <p class="idea-detail-author">${userIcon}<span>Vložil(a): ${esc(authorName(idea.author_id))}</span></p>
         ${url ? `<a class="primary idea-source-button" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Otevřít zdroj ↗</a>` : ''}`;
       detail.showModal();
     } else if (button.dataset.planIdea) {
