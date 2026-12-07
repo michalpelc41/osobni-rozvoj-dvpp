@@ -22,7 +22,7 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
   const editor = $('ideaEditor');
   const form = $('ideaForm');
   const description = $('ideaDescription');
-  const formatButtons = form.querySelectorAll('[data-idea-format]');
+  const formatButtons = form.querySelectorAll('[data-idea-format], [data-idea-color]');
   const save = $('saveIdea');
   const deleteDialog = $('deleteIdeaDialog');
   const confirmDelete = $('confirmIdeaDelete');
@@ -66,7 +66,11 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
       selection.removeAllRanges();
       selection.addRange(range);
       document.execCommand('styleWithCSS', false, false);
-      document.execCommand(button.dataset.ideaFormat);
+      if (button.dataset.ideaColor) {
+        document.execCommand('foreColor', false, button.dataset.ideaColor);
+      } else {
+        document.execCommand(button.dataset.ideaFormat);
+      }
     };
   }
 
@@ -182,7 +186,7 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
           <button type="button" data-edit-idea="${esc(idea.id)}" aria-label="Upravit příspěvek" title="Upravit příspěvek">${editIcon}</button>
         </div>
       </div>
-      ${category.label === eventCategory ? `<button type="button" class="idea-plan" data-plan-idea="${esc(idea.id)}" aria-label="Naplánovat aktivitu: ${title}" title="Přidat tuto vzdělávací aktivitu do mé nástěnky">＋ Naplánovat</button>` : ''}
+      ${category.label === eventCategory && !elapsed ? `<button type="button" class="idea-plan" data-plan-idea="${esc(idea.id)}" aria-label="Naplánovat aktivitu: ${title}" title="Přidat tuto vzdělávací aktivitu do mé nástěnky">＋ Naplánovat</button>` : ''}
       </div>
     </article>`;
   }
@@ -286,6 +290,7 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
     const idea = rows.find(row => row.id === (button.dataset.planIdea ?? button.dataset.editIdea));
     if (!idea) return;
     if (button.dataset.planIdea) {
+      if (categoryOf(idea) === eventCategory && idea.event_date && idea.event_date < today()) return;
       const text = document.createElement('template');
       text.innerHTML = renderDescription(idea.description)
         .replace(/(?:<\/?(?:div|p|li)>)+/g, '\n').replaceAll('<br>', '\n');
@@ -335,7 +340,7 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
       error.textContent = 'Vyplňte název a popis. Odkaz musí začínat https:// nebo http://.';
       return;
     }
-    const formatted = description.querySelector('b, strong, i, em, u');
+    const formatted = description.querySelector('b, strong, i, em, u, span[style], font[color]');
     payload.description = formatted || plainDescription.startsWith(richPrefix)
       ? richPrefix + cleanRichHtml(description.innerHTML)
       : plainDescription;

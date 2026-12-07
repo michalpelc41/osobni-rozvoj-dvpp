@@ -1,4 +1,4 @@
-import {createIdeasBoard} from './ideas.js?v=plan-tooltip-v1';
+import {createIdeasBoard} from './ideas.js?v=idea-colors-v1';
 import {createAttachmentController} from './attachments.js?v=20261106-attachments1';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -243,7 +243,7 @@ function openEditor(id, draft) {
 }
 function syncReflection(){const f=$('#activityForm'),future=f.elements.activity_date.value>today();attachments.setDisabled(future);f.elements.reflection.disabled=future;$('#reflectionEditor').contentEditable=String(!future);$('#reflectionEditor').setAttribute('aria-disabled',String(future));$('#reflectionLinkToggle').disabled=future;$('#reflectionLinkPanel').hidden=true;$('#reflectionLinkToggle').setAttribute('aria-expanded','false');$$('[data-reflection-format],[data-rating]').forEach(b=>b.disabled=future);$('#clearRating').disabled=future;$('#ratingHint').textContent=future?'Hodnocení můžete doplnit od data absolvování aktivity.':'';$('#reflectionHint').textContent=future?'Reflexi můžete doplnit od data absolvování aktivity.':'Co si odnášíte a jak to využijete ve své práci?'}
 const richPrefix='@dvpp-richtext:';
-function cleanReflectionHtml(html){
+function cleanReflectionHtml(html, allowColors = false){
  const root=document.createElement('template');root.innerHTML=String(html||'');
  const allowed=new Set(['P','DIV','BR','B','STRONG','I','EM','U','UL','OL','LI']);
  function clean(node){
@@ -251,6 +251,13 @@ function cleanReflectionHtml(html){
   if(node.nodeType!==1||['SCRIPT','STYLE','IFRAME','OBJECT','SVG','MATH'].includes(node.tagName))return '';
   const content=[...node.childNodes].map(clean).join('');
   if(node.tagName==='A'){const url=safeUrl(node.getAttribute('href'));return url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${content}</a>`:content;}
+  if (allowColors && ['SPAN', 'FONT'].includes(node.tagName)) {
+    const colorNode = document.createElement('span');
+    colorNode.style.color = node.tagName === 'FONT' ? node.getAttribute('color') : node.style.color;
+    const palette = {'rgb(48,172,161)': '#30aca1', 'rgb(36,95,168)': '#245fa8', 'rgb(0,0,0)': '#000000'};
+    const color = palette[colorNode.style.color.replace(/\s+/g, '').toLowerCase()];
+    return color ? `<span style="color:${color}">${content}</span>` : content;
+  }
   if(!allowed.has(node.tagName))return content;
   const tag=node.tagName.toLowerCase();return tag==='br'?'<br>':`<${tag}>${content}</${tag}>`;
  }
@@ -490,7 +497,7 @@ const ideas = createIdeasBoard({
   today,
   toast,
   richPrefix,
-  cleanRichHtml: cleanReflectionHtml,
+  cleanRichHtml: html => cleanReflectionHtml(html, true),
   planActivity: draft => openEditor(undefined, draft),
 });
 init();

@@ -665,7 +665,7 @@ body:not(.signed-out) {
 }
 
 .idea-card--elapsed {
-  color: #5a5a5a;
+  color: #949494;
 }
 
 .idea-card--elapsed :is(h3, .idea-category, .idea-date) {
@@ -772,3 +772,9 @@ body:not(.signed-out) {
   background: #e4f4f0;
   border: 0;
 }
+
+#ideaForm .idea-color { font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 3px; }
+#ideaForm .idea-color--teal { color: #30aca1; }
+#ideaForm .idea-color--blue { color: #245fa8; }
+#ideaForm .idea-color--black { color: #000000; }
+.idea-card--elapsed .idea-description span[style] { color: inherit !important; }
