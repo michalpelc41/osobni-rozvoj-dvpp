@@ -814,3 +814,16 @@ body:not(.signed-out) {
   font-weight: 500;
 }
 .idea-editor-guidance svg { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+
+#board .board-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 12px 16px;
+  font-size: 15.1px;
+  font-weight: 500;
+  color: #005842;
+  background: #e4f4f0;
+}
+#board .board-summary > span { display: block; color: inherit; }

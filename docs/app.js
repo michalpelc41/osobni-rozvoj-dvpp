@@ -155,17 +155,8 @@ function timelineMarkup(list){
  if(!marked)html+=marker();return html+'</div>';
 }
 function renderBoardSummary(list) {
- const n = list.length;
- const personal = Boolean($('#owner').value);
- const few = n >= 2 && n <= 4;
- const activitiesLabel = personal
-  ? (n === 1 ? 'rozvojovou aktivitu' : few ? 'rozvojové aktivity' : 'rozvojových aktivit')
-  : (n === 1 ? 'aktivita' : few ? 'aktivity' : 'aktivit');
- $('#resultPrefix').textContent = personal ? 'Na nástěnce máte aktuálně ' : '';
- $('#resultCount').textContent = `${n} ${activitiesLabel}`;
- $('#resultDetail').textContent = personal
-  ? `. Z toho naplánováno: ${list.filter(activity => state(activity) === 'planned').length}.`
-  : ' · rozvojové aktivity celého týmu DVPP';
+ $('#resultCount').textContent = list.length;
+ $('#plannedCount').textContent = list.filter(activity => state(activity) === 'planned').length;
 }
 function render(){
  syncAuthView();
