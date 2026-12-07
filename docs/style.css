@@ -355,7 +355,7 @@ header .account #identity { color: var(--ink); }
 .views button, .cardactions button, #reset { border-radius: 0; }
 .views .selected { background: var(--pale); color: var(--green); }
 #detailContent .dialoghead { border-bottom: 1px solid var(--border); padding-bottom: 18px; }
-#detailContent .dialoghead h2 { font-size: clamp(19.55px, 2.55vw, 27.2px); }
+#detailContent .dialoghead h2 { font-size: clamp(19.55px, 2.55vw, 27.2px); line-height: 1.2; }
 footer { margin-top: 34px; font-size: 12px; }
 
 body.signed-out #auth {
