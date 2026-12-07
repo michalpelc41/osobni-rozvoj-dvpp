@@ -755,5 +755,12 @@ body:not(.signed-out) {
 .idea-card .cardfoot { flex-wrap: wrap; }
 #deleteIdeaFromEditor { margin-right: auto; color: #921d1d; }
 
-#ideasTitle { margin: 16px 0 8px; }
-.ideas-intro { margin: 0 0 16px; font-size: 1.15em; }
+#ideasTitle { margin: 16px 0 8px; font-size: 24px; }
+.ideas-intro {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  font-size: 1.15em;
+  font-weight: 500;
+  color: var(--kcv-heading-teal);
+  border: 1px solid #cce5e1;
+}
