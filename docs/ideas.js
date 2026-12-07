@@ -6,6 +6,7 @@ const categoryOf = idea => eventFormats.has(idea.format) ||
   (datedEventFormats.has(idea.format) && idea.event_date) ? eventCategory : resourceCategory;
 
 const storageKey = 'dvpp-demo-ideas';
+const documentIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 2h9l5 5v15H5V2Zm9 0v5h5M8 11h8M8 15h8M8 19h5"/></svg>';
 const editIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5-12 12-6 1 1-6Z"/><path d="m14 5 5 5"/></svg>';
 
 export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUrl, person, userIcon, calendarIcon, date, today, toast, richPrefix, cleanRichHtml, planActivity}) {
@@ -182,7 +183,7 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
       : title;
     return `<article class="card idea-card${elapsed ? ' idea-card--elapsed' : ''}">
       <h3>${heading}</h3>
-      <p class="card-format idea-category idea-category--${category.style}">${category.label}</p>
+      <p class="card-format idea-category idea-category--${category.style}">${category.label === eventCategory ? userIcon : documentIcon}<span>${category.label}</span></p>
       ${eventDate ? `<time class="meta-item idea-date" datetime="${esc(eventDate)}">${calendarIcon}<span>${esc(date(eventDate))}</span>${elapsed ? '<span class="idea-elapsed">proběhlo</span>' : ''}</time>` : ''}
       <div class="idea-description idea-description--preview">${renderDescription(idea.description)}</div>
       <button type="button" class="idea-more" data-detail-idea="${esc(idea.id)}" aria-label="Více informací: ${title}" aria-haspopup="dialog" aria-controls="ideaDetail">Více informací</button>
