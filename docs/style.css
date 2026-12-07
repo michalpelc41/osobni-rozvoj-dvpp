@@ -778,3 +778,29 @@ body:not(.signed-out) {
 #ideaForm .idea-color--blue { color: #245fa8; }
 #ideaForm .idea-color--black { color: #000000; }
 .idea-card--elapsed .idea-description span[style] { color: inherit !important; }
+
+.idea-card .idea-description--preview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.idea-description--preview :is(p, div) { margin-block: 0; }
+.idea-card .idea-more {
+  align-self: flex-start;
+  padding: 0;
+  margin-bottom: 14px;
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: #00625b;
+}
+#ideaDetail { border-radius: 0; }
+#ideaDetailContent .idea-description { white-space: pre-wrap; overflow-wrap: anywhere; margin: 16px 0; }
+#ideaDetailTitle { overflow-wrap: anywhere; }
+.idea-detail-date { color: #00625b; }
+.idea-editor-guidance { margin-bottom: 16px; }

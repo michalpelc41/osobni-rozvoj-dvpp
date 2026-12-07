@@ -14,6 +14,9 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
   const status = $('ideasStatus');
   const retry = $('retryIdeas');
   const cards = $('ideaCards');
+  const showPast = $('showPastIdeas');
+  const detail = $('ideaDetail');
+  const detailContent = $('ideaDetailContent');
   const categories = [
     {label: eventCategory, toggle: $('showIdeaEvents'), style: 'event'},
     {label: resourceCategory, toggle: $('showIdeaResources'), style: 'resource'},
@@ -138,11 +141,13 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
   function render() {
     add.disabled = !account || loading || loadError;
     retry.hidden = !loadError;
+    const day = today();
+    showPast.disabled = add.disabled;
     const enabled = categories.filter(category => category.toggle.checked);
     for (const {toggle} of categories) toggle.disabled = add.disabled;
     const matching = rows
       .map(idea => ({idea, category: enabled.find(category => category.label === categoryOf(idea))}))
-      .filter(({category}) => category);
+      .filter(({idea, category}) => category && (showPast.checked || category.label !== eventCategory || !idea.event_date || idea.event_date >= day));
     status.textContent = '';
     if (!account) status.textContent = 'Inspirace jsou dostupné členům týmu DVPP.';
     else if (loading) status.textContent = 'Načítání příspěvků…';
@@ -153,7 +158,6 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
 
     const sort = enabled.length === 1 && enabled[0].label === eventCategory ? earliestEventFirst : newestFirst;
     layoutObserver.disconnect();
-    const day = today();
     cards.innerHTML = cards.hidden ? '' : matching
       .sort((a, b) => sort(a.idea, b.idea))
       .map(({idea, category}) => renderCard(idea, category, day)).join('');
@@ -180,7 +184,8 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
       <h3>${heading}</h3>
       <p class="card-format idea-category idea-category--${category.style}">${category.label}</p>
       ${eventDate ? `<time class="meta-item idea-date" datetime="${esc(eventDate)}">${calendarIcon}<span>${esc(date(eventDate))}</span>${elapsed ? '<span class="idea-elapsed">proběhlo</span>' : ''}</time>` : ''}
-      <div class="idea-description">${renderDescription(idea.description)}</div>
+      <div class="idea-description idea-description--preview">${renderDescription(idea.description)}</div>
+      <button type="button" class="idea-more" data-detail-idea="${esc(idea.id)}" aria-label="Více informací: ${title}" aria-haspopup="dialog" aria-controls="ideaDetail">Více informací</button>
       <div class="cardfoot"><div class="person">${userIcon}<span>${esc(author)}</span>
         <div class="cardactions">
           <button type="button" data-edit-idea="${esc(idea.id)}" aria-label="Upravit příspěvek" title="Upravit příspěvek">${editIcon}</button>
@@ -231,6 +236,9 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
       deletingId = null;
       form.reset();
       for (const {toggle} of categories) toggle.checked = true;
+      showPast.checked = false;
+      detail.close();
+      detailContent.replaceChildren();
       layoutObserver.disconnect();
       cards.replaceChildren();
       description.replaceChildren();
@@ -282,14 +290,24 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
 
   form.elements.format.onchange = syncEventDate;
   for (const {toggle} of categories) toggle.onchange = render;
+  showPast.onchange = render;
   retry.onclick = () => { if (account && !busy) void load(); };
   add.onclick = () => openEditor();
   cards.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button || !account || busy || loading) return;
-    const idea = rows.find(row => row.id === (button.dataset.planIdea ?? button.dataset.editIdea));
+    const idea = rows.find(row => row.id === (button.dataset.detailIdea ?? button.dataset.planIdea ?? button.dataset.editIdea));
     if (!idea) return;
-    if (button.dataset.planIdea) {
+    if (button.dataset.detailIdea) {
+      const url = safeUrl(idea.url);
+      const eventDate = categoryOf(idea) === eventCategory && idea.event_date;
+      detailContent.innerHTML = `<div class="dialoghead"><h2 id="ideaDetailTitle">${esc(idea.title)}</h2><button type="button" class="close" data-close="ideaDetail" aria-label="Zavřít">×</button></div>
+        <p class="card-format">${categoryOf(idea)}</p>
+        ${eventDate ? `<p class="idea-detail-date">${esc(date(eventDate))}${eventDate < today() ? ' · proběhlo' : ''}</p>` : ''}
+        <div class="idea-description">${renderDescription(idea.description)}</div>
+        ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Otevřít zdroj ↗</a>` : ''}`;
+      detail.showModal();
+    } else if (button.dataset.planIdea) {
       if (categoryOf(idea) === eventCategory && idea.event_date && idea.event_date < today()) return;
       const text = document.createElement('template');
       text.innerHTML = renderDescription(idea.description)
