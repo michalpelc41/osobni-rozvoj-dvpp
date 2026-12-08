@@ -167,6 +167,9 @@ function render(){
  $('#boardHeadingRow').hidden = tab === 'ideas';
  $('#boardTitle').hidden = tab !== 'board';
  $('#boardSummary').hidden = tab !== 'board';
+ $('#statsTitle').hidden = tab !== 'stats';
+ $('#boardActions').hidden = tab !== 'board';
+ $('#addButton').hidden = tab !== 'board';
 const list=filtered();const n=list.length,done=list.filter(a=>state(a)==='done').length;$('#total').textContent=n;$('#people').textContent=new Set(list.map(a=>a.user_id)).size;$('#reflections').textContent=done;$('#reflectionRate').textContent=n?Math.round(done/n*100)+' % z vybraných aktivit':'Zatím žádné aktivity';$('#cost').textContent=money(list.reduce((s,a)=>s+Number(a.cost),0));renderBoardSummary(list);$('#board').hidden=tab!=='board';$('#stats').hidden=tab!=='stats';$$('[data-tab]').forEach(button => {
   const active = button.dataset.tab === tab;
   button.classList.toggle('active', active);
