@@ -761,8 +761,8 @@ body:not(.signed-out) {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 4px;
-  min-height: 44px;
+  margin: 0;
+  min-height: 36px;
   font-size: 24px;
 }
 #ideasTitle svg { width: 24px; height: 24px; flex: none; }
@@ -804,7 +804,7 @@ body:not(.signed-out) {
   text-underline-offset: 3px;
   color: #018B82;
 }
-#ideaDetail { border-radius: 0; }
+#ideaDetail { border-radius: 0; max-width: 780px; }
 #ideaDetailContent .idea-description { white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0 12px; }
 #ideaDetailTitle { overflow-wrap: anywhere; }
 .idea-detail-date { color: #00625b; }
@@ -818,19 +818,20 @@ body:not(.signed-out) {
 }
 .idea-editor-guidance svg { width: 18px; height: 18px; flex: none; margin-top: 1px; }
 
-#board .board-summary {
+.board-summary {
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
   gap: 0 15px;
-  margin: 0;
-  padding: 12px 21px;
+  margin: 0 0 0 32px;
+  padding: 0;
   font-size: 15.1px;
   font-weight: 500;
   color: #005842;
-  background: #e4f4f0;
+  background: transparent;
+  border: 0;
 }
-#board .board-summary > span { display: block; color: inherit; }
+.board-summary > span { display: block; color: inherit; }
 
 .idea-card .idea-category, #ideaDetail .idea-category { display: inline-flex; align-items: center; gap: 5px; }
 .idea-card .idea-category svg, #ideaDetail .idea-category svg { width: 1em; height: 1em; flex: none; }
@@ -974,13 +975,18 @@ header .account { margin-inline-start: 28px; flex: none; }
 /* Align the inspiration intro with the heading text, beside the add action. */
 .ideas-section-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 20px; }
 .ideas-heading-copy { flex: 1; min-width: 0; }
-.ideas-section-header > #addIdea { flex: none; margin-top: 0; white-space: nowrap; }
+.ideas-section-header > #addIdea { flex: none; margin-top: -4px; white-space: nowrap; }
 .page-section-title { display: flex; align-items: center; gap: 8px; margin: 0; min-height: 44px; font-size: 24px; }
 .page-section-title svg { width: 24px; height: 24px; flex: none; }
 header .account #identity > span { font-weight: 400; }
 header .header-nav .tab svg { width: 18.7px; height: 18.7px; }
 @media (max-width: 650px) {
   .ideas-section-header { flex-direction: column; gap: 12px; }
-  .ideas-section-header > #addIdea { margin-inline-start: 32px; }
+  .ideas-section-header > #addIdea { margin-inline-start: 32px; margin-top: 0; }
   .sectionhead--actions { gap: 12px; }
 }
+
+.board-heading-copy { flex: 1; min-width: 0; }
+.sectionhead--actions { align-items: flex-start; }
+#board .toolbar { justify-content: flex-end; }
+.board-summary > span { display: block; }

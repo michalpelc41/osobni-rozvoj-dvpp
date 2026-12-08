@@ -144,6 +144,32 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
     (a.event_date || '9999-12-31').localeCompare(b.event_date || '9999-12-31') ||
     Number(!a.event_date) - Number(!b.event_date) || newestFirst(a, b);
 
+  // Reuse the equal card height: shorter headings leave room for more description.
+  function fitDescriptionPreviews() {
+    if (cards.hidden || section.hidden) return;
+    const previews = [...cards.querySelectorAll('.idea-description--preview')];
+    for (const preview of previews) preview.style.webkitLineClamp = '4';
+    const limits = previews.map(preview => {
+      const footer = preview.closest('.idea-card').querySelector('.cardfoot');
+      const available = parseFloat(getComputedStyle(footer).marginTop) || 0;
+      const style = getComputedStyle(preview);
+      const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.5;
+      return Math.max(4, Math.floor((preview.getBoundingClientRect().height + available) / lineHeight));
+    });
+    previews.forEach((preview, index) => { preview.style.webkitLineClamp = String(limits[index]); });
+  }
+  let previewWidth = 0;
+  let previewFrame = 0;
+  const previewObserver = new ResizeObserver(entries => {
+    const width = entries[0].contentRect.width;
+    if (!width || Math.abs(width - previewWidth) < 0.5) return;
+    previewWidth = width;
+    cancelAnimationFrame(previewFrame);
+    previewFrame = requestAnimationFrame(fitDescriptionPreviews);
+  });
+  previewObserver.observe(cards);
+  document.fonts?.ready.then(fitDescriptionPreviews);
+
   async function exportRows() {
     const owner = getAccount();
     if (!owner) return [];
@@ -197,6 +223,7 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
         (undated.length ? '<section class="idea-board-section" aria-labelledby="undatedIdeasTitle"><h3 id="undatedIdeasTitle" class="idea-board-heading">Bez termínu</h3>' +
         renderGrid(undated, true) + '</section>' : '');
     } else cards.innerHTML = renderGrid(matching.sort(newestFirst));
+    fitDescriptionPreviews();
   }
 
   function renderCategory(label) {

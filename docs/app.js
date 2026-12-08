@@ -1,4 +1,4 @@
-import {createIdeasBoard} from './ideas.js?v=header-equal-cards-v1';
+import {createIdeasBoard} from './ideas.js?v=card-space-v1';
 import {createAttachmentController} from './attachments.js?v=20261106-attachments1';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -156,8 +156,8 @@ function timelineMarkup(list){
 }
 function renderBoardSummary(list) {
  const owner = $('#owner').value;
- $('#summaryOwner').textContent = owner ? person(owner) : '';
- $('#summaryOwner').hidden = !owner;
+ $('#summaryOwner').textContent = owner ? person(owner) : 'Všichni garanti';
+ $('#summaryOwner').hidden = false;
  $('#resultCount').textContent = list.length;
  $('#plannedCount').textContent = list.filter(activity => state(activity) === 'planned').length;
 }
@@ -166,6 +166,7 @@ function render(){
  ideas.show(tab === 'ideas');
  $('#boardHeadingRow').hidden = tab === 'ideas';
  $('#boardTitle').hidden = tab !== 'board';
+ $('#boardSummary').hidden = tab !== 'board';
 const list=filtered();const n=list.length,done=list.filter(a=>state(a)==='done').length;$('#total').textContent=n;$('#people').textContent=new Set(list.map(a=>a.user_id)).size;$('#reflections').textContent=done;$('#reflectionRate').textContent=n?Math.round(done/n*100)+' % z vybraných aktivit':'Zatím žádné aktivity';$('#cost').textContent=money(list.reduce((s,a)=>s+Number(a.cost),0));renderBoardSummary(list);$('#board').hidden=tab!=='board';$('#stats').hidden=tab!=='stats';$$('[data-tab]').forEach(button => {
   const active = button.dataset.tab === tab;
   button.classList.toggle('active', active);
