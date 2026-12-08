@@ -144,35 +144,6 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
     (a.event_date || '9999-12-31').localeCompare(b.event_date || '9999-12-31') ||
     Number(!a.event_date) - Number(!b.event_date) || newestFirst(a, b);
 
-  function layoutCards() {
-    for (const grid of cards.querySelectorAll('.idea-cards:not(.idea-cards--events)')) {
-      const width = grid.getBoundingClientRect().width;
-      if (!width) continue;
-      const style = getComputedStyle(grid);
-      const columns = Number(style.getPropertyValue('--idea-columns'));
-      const gap = parseFloat(style.columnGap);
-      const heights = Array.from(grid.children, card => card.getBoundingClientRect().height);
-      const bottoms = Array(columns).fill(0);
-      Array.from(grid.children).forEach((card, index) => {
-        const top = Math.min(...bottoms);
-        const column = bottoms.indexOf(top);
-        card.style.insetInlineStart = column * (width + gap) / columns + 'px';
-        card.style.top = top + 'px';
-        bottoms[column] = top + heights[index] + gap;
-      });
-      grid.style.height = Math.max(0, Math.max(...bottoms) - gap) + 'px';
-    }
-  }
-
-  let layoutFrame = 0;
-  const layoutObserver = new ResizeObserver(() => {
-    if (layoutFrame) return;
-    layoutFrame = requestAnimationFrame(() => {
-      layoutFrame = 0;
-      layoutCards();
-    });
-  });
-
   async function exportRows() {
     const owner = getAccount();
     if (!owner) return [];
@@ -213,7 +184,6 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
       ? 'Zatím tu nejsou žádné vzdělávací akce pro tento výběr.'
       : 'Zatím tu nejsou žádné vzdělávací zdroje.';
     cards.hidden = Boolean(status.textContent);
-    layoutObserver.disconnect();
     const renderGrid = (list, eventGrid = false) => '<div class="idea-cards' +
       (eventGrid ? ' idea-cards--events' : '') + '">' +
       list.map(idea => renderCard(idea, category, day)).join('') + '</div>';
@@ -227,14 +197,6 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
         (undated.length ? '<section class="idea-board-section" aria-labelledby="undatedIdeasTitle"><h3 id="undatedIdeasTitle" class="idea-board-heading">Bez termínu</h3>' +
         renderGrid(undated, true) + '</section>' : '');
     } else cards.innerHTML = renderGrid(matching.sort(newestFirst));
-    if (!cards.hidden) {
-      layoutCards();
-      layoutObserver.observe(cards);
-      for (const grid of cards.querySelectorAll('.idea-cards')) {
-        layoutObserver.observe(grid);
-        for (const card of grid.children) layoutObserver.observe(card, {box: 'border-box'});
-      }
-    }
   }
 
   function renderCategory(label) {
@@ -245,17 +207,13 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
   function renderCard(idea, category, day) {
     const eventDate = category.label === eventCategory ? idea.event_date : null;
     const elapsed = Boolean(eventDate && eventDate < day);
-    const url = safeUrl(idea.url);
     const title = esc(idea.title);
-    const heading = url
-      ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${title}</a>`
-      : title;
+    const heading = `<button type="button" class="idea-title-button" data-detail-idea="${esc(idea.id)}" aria-label="Zobrazit popis: ${title}" aria-haspopup="dialog" aria-controls="ideaDetail">${title}</button>`;
     return `<article class="card idea-card${elapsed ? ' idea-card--elapsed' : ''}">
       <h3>${heading}</h3>
       ${renderCategory(category.label)}
       ${eventDate ? `<time class="meta-item idea-date" datetime="${esc(eventDate)}">${calendarIcon}<span>${esc(date(eventDate))}</span>${elapsed ? '<span class="idea-elapsed">proběhlo</span>' : ''}</time>` : ''}
       <div class="idea-description idea-description--preview">${renderDescription(idea.description)}</div>
-      <button type="button" class="idea-more" data-detail-idea="${esc(idea.id)}" aria-label="Zobrazit popis: ${title}" aria-haspopup="dialog" aria-controls="ideaDetail">Zobrazit popis</button>
       <div class="cardfoot"><div class="cardactions">
           <button type="button" data-edit-idea="${esc(idea.id)}" aria-label="Upravit příspěvek" title="Upravit příspěvek">${editIcon}</button>
       </div>
@@ -307,8 +265,7 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
       showPast.checked = false;
       detail.close();
       detailContent.replaceChildren();
-      layoutObserver.disconnect();
-      cards.replaceChildren();
+        cards.replaceChildren();
       description.replaceChildren();
       descriptionRange = null;
       $('deleteIdeaName').textContent = '';
@@ -378,7 +335,7 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
         ${eventDate ? `<p class="idea-detail-date">${esc(date(eventDate))}${eventDate < today() ? ' · proběhlo' : ''}</p>` : ''}
         <div class="idea-description">${renderDescription(idea.description)}</div>
         <p class="idea-detail-author">${userIcon}<span>Vložil(a): ${esc(authorName(idea.author_id))}</span></p>
-        ${url ? `<a class="primary idea-source-button" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Otevřít zdroj ↗</a>` : ''}`;
+        ${url ? `<a class="primary idea-source-button" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Otevřít web</a>` : ''}`;
       detail.showModal();
     } else if (button.dataset.planIdea) {
       if (categoryOf(idea) === eventCategory && idea.event_date && idea.event_date < today()) return;
