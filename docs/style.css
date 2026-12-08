@@ -874,3 +874,10 @@ body:not(.signed-out) {
 }
 #detailContent .detail-reflection .formatted-reflection { margin: 10px 0 16px; }
 #detailContent .detail-reflection .reflection-help-link { margin-bottom: 0; }
+
+#ideaMarkdownButton { width: auto; min-width: 42px; }
+#ideaMarkdownDialog, #ideaLinkDialog { border-radius: 0; }
+#ideaMarkdownHint { margin-bottom: 14px; }
+#ideaMarkdownText { font-family: ui-monospace, monospace; font-weight: 400; }
+.idea-description :is(ul, ol), #ideaDescription :is(ul, ol) { margin: 8px 0; padding-inline-start: 24px; }
+.idea-description li + li, #ideaDescription li + li { margin-top: 4px; }

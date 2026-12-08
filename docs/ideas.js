@@ -1,3 +1,4 @@
+import {ideaMarkdownToHtml} from './idea-markdown.js?v=idea-format-tools-v1';
 const eventCategory = 'Vzdělávací akce';
 const resourceCategory = 'Vzdělávací zdroj';
 const eventFormats = new Set([eventCategory, 'Konference', 'Přednáška', 'Seminář', 'Workshop', 'Metodické setkání', 'Webinář']);
@@ -53,22 +54,34 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
     }
   });
 
+  function restoreDescriptionSelection() {
+    const selection = window.getSelection();
+    const currentRange = selection.rangeCount && selection.getRangeAt(0);
+    let range = currentRange && description.contains(currentRange.commonAncestorContainer)
+      ? currentRange.cloneRange() : descriptionRange;
+    if (!range || !description.contains(range.commonAncestorContainer)) {
+      range = document.createRange();
+      range.selectNodeContents(description);
+      range.collapse(false);
+    }
+    description.focus();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    return selection;
+  }
+
+  function insertDescriptionHtml(html) {
+    restoreDescriptionSelection();
+    document.execCommand('insertHTML', false, cleanRichHtml(html));
+    const selection = window.getSelection();
+    if (selection.rangeCount) descriptionRange = selection.getRangeAt(0).cloneRange();
+    description.dispatchEvent(new Event('input', {bubbles: true}));
+  }
+
   for (const button of formatButtons) {
     button.onmousedown = event => event.preventDefault();
     button.onclick = () => {
-      const selection = window.getSelection();
-      const currentRange = selection.rangeCount && selection.getRangeAt(0);
-      let range = currentRange && description.contains(currentRange.commonAncestorContainer)
-        ? currentRange.cloneRange()
-        : descriptionRange;
-      if (!range || !description.contains(range.commonAncestorContainer)) {
-        range = document.createRange();
-        range.selectNodeContents(description);
-        range.collapse(false);
-      }
-      description.focus();
-      selection.removeAllRanges();
-      selection.addRange(range);
+      restoreDescriptionSelection();
       document.execCommand('styleWithCSS', false, false);
       if (button.dataset.ideaColor) {
         document.execCommand('foreColor', false, button.dataset.ideaColor);
@@ -77,6 +90,44 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
       }
     };
   }
+
+  const linkDialog = $('ideaLinkDialog');
+  const markdownDialog = $('ideaMarkdownDialog');
+  $('ideaLinkButton').onmousedown = $('ideaMarkdownButton').onmousedown = event => event.preventDefault();
+  $('ideaLinkButton').onclick = () => {
+    const selection = restoreDescriptionSelection();
+    descriptionRange = selection.getRangeAt(0).cloneRange();
+    $('ideaLinkForm').reset();
+    $('ideaLinkLabel').value = selection.toString();
+    $('ideaLinkError').textContent = '';
+    linkDialog.showModal();
+  };
+  $('ideaLinkForm').onsubmit = event => {
+    event.preventDefault();
+    const url = safeUrl($('ideaLinkUrl').value.trim());
+    if (!url) {
+      $('ideaLinkError').textContent = 'Zadejte odkaz začínající https:// nebo http://.';
+      return;
+    }
+    const label = $('ideaLinkLabel').value.trim() || url;
+    linkDialog.close();
+    insertDescriptionHtml('<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + '</a>');
+  };
+  $('ideaMarkdownButton').onclick = () => {
+    const selection = restoreDescriptionSelection();
+    descriptionRange = selection.getRangeAt(0).cloneRange();
+    $('ideaMarkdownForm').reset();
+    markdownDialog.showModal();
+  };
+  $('ideaMarkdownForm').onsubmit = event => {
+    event.preventDefault();
+    const text = $('ideaMarkdownText').value;
+    if (!text.trim()) return;
+    const html = ideaMarkdownToHtml(text, esc, safeUrl);
+    markdownDialog.close();
+    // Keep imported Markdown blocks separate from surrounding editor text.
+    insertDescriptionHtml(description.textContent.trim() ? '<br>' + html + '<br>' : html);
+  };
 
   description.addEventListener('paste', event => {
     event.preventDefault();
@@ -362,7 +413,7 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
       error.textContent = 'Vyplňte název a popis. Odkaz musí začínat https:// nebo http://.';
       return;
     }
-    const formatted = description.querySelector('b, strong, i, em, u, span[style], font[color]');
+    const formatted = description.querySelector('b, strong, i, em, u, ul, ol, li, a, span[style], font[color]');
     payload.description = formatted || plainDescription.startsWith(richPrefix)
       ? richPrefix + cleanRichHtml(description.innerHTML)
       : plainDescription;

@@ -1,4 +1,4 @@
-<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Sdílený prostor garantů DVPP pro plánování a reflexi osobního rozvoje."><title>KCV · Osobní rozvoj DVPP</title><link rel="stylesheet" href="style.css?v=activity-views-v1"></head><body class="signed-out"><div id="loginPattern" aria-hidden="true"></div>
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Sdílený prostor garantů DVPP pro plánování a reflexi osobního rozvoje."><title>KCV · Osobní rozvoj DVPP</title><link rel="stylesheet" href="style.css?v=idea-format-tools-v1"></head><body class="signed-out"><div id="loginPattern" aria-hidden="true"></div>
 <header><div class="brand"><img src="assets/kcv-logo.png" alt="KCV" width="99" height="99"></div><svg class="dvpp-mark" viewBox="0 0 48 48" role="img" aria-label="DVPP"><path d="M4 24h40M14 6.68l20 34.64M14 41.32l20-34.64" transform="rotate(-12 24 24)" fill="none" stroke="currentColor" stroke-width="6"/></svg><div class="brand-copy"><h1>Osobní rozvoj DVPP</h1><p>Společný prostor pro plánování, sdílení a reflexi</p></div><div class="account"><span id="identity" hidden></span><button id="authButton" class="quiet" hidden>Přihlásit se</button></div></header>
 <main hidden><div id="notice" class="notice"></div>
 
@@ -42,6 +42,10 @@
         <button type="button" class="quiet" data-idea-format="bold" aria-label="Tučné písmo" title="Tučné písmo"><b>B</b></button>
         <button type="button" class="quiet" data-idea-format="underline" aria-label="Podtržení" title="Podtržení"><u>U</u></button>
         <button type="button" class="quiet" data-idea-format="italic" aria-label="Kurzíva" title="Kurzíva"><i>I</i></button>
+        <button type="button" class="quiet" data-idea-format="insertUnorderedList" aria-label="Odrážkový seznam" title="Odrážkový seznam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="3" cy="6" r="1" fill="currentColor"/><circle cx="3" cy="12" r="1" fill="currentColor"/><circle cx="3" cy="18" r="1" fill="currentColor"/></svg></button>
+        <button type="button" class="quiet" data-idea-format="insertOrderedList" aria-label="Číslovaný seznam" title="Číslovaný seznam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h11M10 12h11M10 18h11M3 3h1v5M3 8h3M3 12c0-2 3-2 3 0 0 1-3 3-3 4h3M3 19h3l-2 2h2v2H3"/></svg></button>
+        <button type="button" class="quiet" id="ideaLinkButton" aria-label="Vložit odkaz do popisu" title="Vložit URL odkaz" aria-haspopup="dialog" aria-controls="ideaLinkDialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg></button>
+        <button type="button" class="quiet" id="ideaMarkdownButton" aria-label="Vložit Markdown" title="Vložit text ve formátu Markdown" aria-haspopup="dialog" aria-controls="ideaMarkdownDialog">MD</button>
         <button type="button" class="quiet idea-color idea-color--teal" data-idea-color="#369D95" aria-label="Tyrkysové písmo" title="Tyrkysové písmo">A</button>
         <button type="button" class="quiet idea-color idea-color--blue" data-idea-color="#245fa8" aria-label="Modré písmo" title="Modré písmo">A</button>
         <button type="button" class="quiet idea-color idea-color--black" data-idea-color="#000000" aria-label="Černé písmo" title="Černé písmo">A</button>
@@ -55,6 +59,23 @@
       <button type="button" class="quiet" data-close="ideaEditor">Zrušit</button>
       <button id="saveIdea" type="submit" class="primary">Uložit</button>
     </div>
+  </form>
+</dialog>
+<dialog id="ideaLinkDialog" aria-labelledby="ideaLinkTitle">
+  <form id="ideaLinkForm">
+    <div class="dialoghead"><h2 id="ideaLinkTitle">Vložit odkaz do popisu</h2><button type="button" class="close" data-close="ideaLinkDialog" aria-label="Zavřít">×</button></div>
+    <label>URL odkazu<input id="ideaLinkUrl" type="url" required maxlength="2000" placeholder="https://…" autofocus></label>
+    <label>Text odkazu<input id="ideaLinkLabel" maxlength="500" placeholder="Pokud nevyplníte, zobrazí se URL"></label>
+    <p id="ideaLinkError" class="error" role="alert"></p>
+    <div class="actions"><button type="button" class="quiet" data-close="ideaLinkDialog">Zrušit</button><button type="submit" class="primary">Vložit odkaz</button></div>
+  </form>
+</dialog>
+<dialog id="ideaMarkdownDialog" aria-labelledby="ideaMarkdownTitle">
+  <form id="ideaMarkdownForm">
+    <div class="dialoghead"><h2 id="ideaMarkdownTitle">Vložit Markdown</h2><button type="button" class="close" data-close="ideaMarkdownDialog" aria-label="Zavřít">×</button></div>
+    <p id="ideaMarkdownHint">Vložte MD text. Nadpisy, tučné písmo, kurzíva, seznamy a odkazy se převedou na formátovaný popis a vloží na místo kurzoru.</p>
+    <label>Text ve formátu Markdown<textarea id="ideaMarkdownText" required maxlength="10000" rows="10" aria-describedby="ideaMarkdownHint" placeholder="## Nadpis&#10;&#10;**Důležitá myšlenka**&#10;&#10;- První bod&#10;- Druhý bod&#10;&#10;[Materiály](https://…)" autofocus></textarea></label>
+    <div class="actions"><button type="button" class="quiet" data-close="ideaMarkdownDialog">Zrušit</button><button type="submit" class="primary">Vložit formátovaný text</button></div>
   </form>
 </dialog>
 <dialog id="deleteIdeaDialog" aria-labelledby="deleteIdeaTitle">
@@ -95,4 +116,4 @@
 <div class="auth-footer"><button type="button" class="auth-link" id="cancelRecovery">Zpět k přihlášení</button></div>
 </section></div></form></dialog>
 <dialog id="confirmDelete"><h2>Smazat aktivitu?</h2><p>Aktivita i její reflexe budou trvale odstraněny.</p><div class="actions"><button class="quiet" data-close="confirmDelete">Zrušit</button><button id="deleteConfirmed" class="danger">Smazat aktivitu</button></div></dialog>
-<div id="toast" role="status" hidden></div><script src="config.js"></script><script type="module" src="app.js?v=activity-views-v1"></script></body></html>
+<div id="toast" role="status" hidden></div><script src="config.js"></script><script type="module" src="app.js?v=idea-format-tools-v1"></script></body></html>
