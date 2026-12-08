@@ -1,4 +1,4 @@
-import {createIdeasBoard} from './ideas.js?v=take-resource-v1';
+import {createIdeasBoard} from './ideas.js?v=take-labels-v1';
 import {createAttachmentController} from './attachments.js?v=20261106-attachments1';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -155,9 +155,6 @@ function timelineMarkup(list){
  if(!marked)html+=marker();return html+'</div>';
 }
 function renderBoardSummary(list) {
- const owner = $('#owner').value;
- $('#summaryOwner').textContent = owner ? person(owner) : 'Všichni garanti';
- $('#summaryOwner').hidden = false;
  $('#resultCount').textContent = list.length;
  $('#plannedCount').textContent = list.filter(activity => state(activity) === 'planned').length;
 }
