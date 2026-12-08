@@ -1,4 +1,4 @@
-import {createIdeasBoard} from './ideas.js?v=idea-format-tools-v1';
+import {createIdeasBoard} from './ideas.js?v=separate-idea-boards-v1';
 import {createAttachmentController} from './attachments.js?v=20261106-attachments1';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

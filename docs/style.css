@@ -881,3 +881,28 @@ body:not(.signed-out) {
 #ideaMarkdownText { font-family: ui-monospace, monospace; font-weight: 400; }
 .idea-description :is(ul, ol), #ideaDescription :is(ul, ol) { margin: 8px 0; padding-inline-start: 24px; }
 .idea-description li + li, #ideaDescription li + li { margin-top: 4px; }
+
+/* Separate inspiration boards; dated events follow row-by-row chronology. */
+.idea-filters { align-items: center; gap: 12px; }
+.idea-board-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 14px;
+  border-radius: 0;
+  background: #fff;
+  font-size: 14px;
+}
+.idea-board-button svg { width: 16px; height: 16px; flex: none; }
+.idea-board-button--event { color: #006b61; }
+.idea-board-button--resource { color: #19477d; }
+.idea-board-button--event.selected { background: #e4f4f0; border-color: #006b61; }
+.idea-board-button--resource.selected { background: #e8f1ff; border-color: #19477d; }
+#ideaPastFilter { margin-inline-start: 8px; }
+.idea-board-section + .idea-board-section { margin-top: 30px; }
+.idea-board-heading { margin: 0 0 14px; font-size: 18px; color: #005842; }
+.idea-cards--events { display: grid; grid-template-columns: repeat(var(--idea-columns), minmax(0, 1fr)); gap: var(--idea-gap); }
+.idea-cards--events > .idea-card { position: static; width: auto; }
+@media (max-width: 650px) {
+  #ideaPastFilter { margin-inline-start: 0; flex-basis: 100%; }
+}

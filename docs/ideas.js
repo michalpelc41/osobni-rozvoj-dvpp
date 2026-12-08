@@ -42,6 +42,7 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
   let loadError = false;
   let busy = false;
   let descriptionRange = null;
+  let activeCategory = eventCategory;
 
   function renderDescription(value) {
     return value.startsWith(richPrefix) ? cleanRichHtml(value.slice(richPrefix.length)) : esc(value);
@@ -144,24 +145,23 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
     Number(!a.event_date) - Number(!b.event_date) || newestFirst(a, b);
 
   function layoutCards() {
-    const width = cards.getBoundingClientRect().width;
-    if (!width) return;
-    const style = getComputedStyle(cards);
-    const columns = Number(style.getPropertyValue('--idea-columns'));
-    const gap = parseFloat(style.columnGap);
-    const columnWidth = (width - (columns - 1) * gap) / columns;
-    const heights = Array.from(cards.children, card => card.getBoundingClientRect().height);
-    const bottoms = Array(columns).fill(0);
-
-    // Keep cards in reading order and place each one below the shortest stack.
-    Array.from(cards.children).forEach((card, index) => {
-      const top = Math.min(...bottoms);
-      const column = bottoms.indexOf(top);
-      card.style.insetInlineStart = `${column * (columnWidth + gap)}px`;
-      card.style.top = `${top}px`;
-      bottoms[column] = top + heights[index] + gap;
-    });
-    cards.style.height = `${Math.max(0, Math.max(...bottoms) - gap)}px`;
+    for (const grid of cards.querySelectorAll('.idea-cards:not(.idea-cards--events)')) {
+      const width = grid.getBoundingClientRect().width;
+      if (!width) continue;
+      const style = getComputedStyle(grid);
+      const columns = Number(style.getPropertyValue('--idea-columns'));
+      const gap = parseFloat(style.columnGap);
+      const heights = Array.from(grid.children, card => card.getBoundingClientRect().height);
+      const bottoms = Array(columns).fill(0);
+      Array.from(grid.children).forEach((card, index) => {
+        const top = Math.min(...bottoms);
+        const column = bottoms.indexOf(top);
+        card.style.insetInlineStart = column * (width + gap) / columns + 'px';
+        card.style.top = top + 'px';
+        bottoms[column] = top + heights[index] + gap;
+      });
+      grid.style.height = Math.max(0, Math.max(...bottoms) - gap) + 'px';
+    }
   }
 
   let layoutFrame = 0;
@@ -194,32 +194,46 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
     add.disabled = !account || loading || loadError;
     retry.hidden = !loadError;
     const day = today();
+    const isEvents = activeCategory === eventCategory;
     showPast.disabled = add.disabled;
-    const enabled = categories.filter(category => category.toggle.checked);
-    for (const {toggle} of categories) toggle.disabled = add.disabled;
-    const matching = rows
-      .map(idea => ({idea, category: enabled.find(category => category.label === categoryOf(idea))}))
-      .filter(({idea, category}) => category && (showPast.checked || category.label !== eventCategory || !idea.event_date || idea.event_date >= day));
+    $('ideaPastFilter').hidden = !isEvents;
+    for (const {toggle, label} of categories) {
+      toggle.disabled = add.disabled;
+      toggle.classList.toggle('selected', label === activeCategory);
+      toggle.setAttribute('aria-pressed', String(label === activeCategory));
+    }
+    const category = categories.find(category => category.label === activeCategory);
+    const matching = rows.filter(idea => categoryOf(idea) === activeCategory &&
+      (showPast.checked || !isEvents || !idea.event_date || idea.event_date >= day));
     status.textContent = '';
     if (!account) status.textContent = 'Inspirace jsou dostupné členům týmu DVPP.';
     else if (loading) status.textContent = 'Načítání příspěvků…';
     else if (loadError) status.textContent = 'Příspěvky se nepodařilo načíst.';
-    else if (!enabled.length) status.textContent = 'Zapněte alespoň jednu kategorii.';
-    else if (!matching.length) status.textContent = 'Vybraným kategoriím neodpovídají žádné inspirace.';
+    else if (!matching.length) status.textContent = isEvents
+      ? 'Zatím tu nejsou žádné vzdělávací akce pro tento výběr.'
+      : 'Zatím tu nejsou žádné vzdělávací zdroje.';
     cards.hidden = Boolean(status.textContent);
-
-    const sort = enabled.length === 1 && enabled[0].label === eventCategory ? earliestEventFirst : newestFirst;
     layoutObserver.disconnect();
-    cards.innerHTML = cards.hidden ? '' : matching
-      .sort((a, b) => sort(a.idea, b.idea))
-      .map(({idea, category}) => renderCard(idea, category, day)).join('');
+    const renderGrid = (list, eventGrid = false) => '<div class="idea-cards' +
+      (eventGrid ? ' idea-cards--events' : '') + '">' +
+      list.map(idea => renderCard(idea, category, day)).join('') + '</div>';
+    if (cards.hidden) cards.innerHTML = '';
+    else if (isEvents) {
+      matching.sort(earliestEventFirst);
+      const dated = matching.filter(idea => idea.event_date);
+      const undated = matching.filter(idea => !idea.event_date);
+      cards.innerHTML = (dated.length ? '<section class="idea-board-section" aria-labelledby="datedIdeasTitle"><h3 id="datedIdeasTitle" class="idea-board-heading">' +
+        (showPast.checked ? 'Akce s termínem' : 'Nadcházející akce') + '</h3>' + renderGrid(dated, true) + '</section>' : '') +
+        (undated.length ? '<section class="idea-board-section" aria-labelledby="undatedIdeasTitle"><h3 id="undatedIdeasTitle" class="idea-board-heading">Bez termínu</h3>' +
+        renderGrid(undated, true) + '</section>' : '');
+    } else cards.innerHTML = renderGrid(matching.sort(newestFirst));
     if (!cards.hidden) {
-      const width = cards.getBoundingClientRect().width;
       layoutCards();
-      // Showing the cards can add a page scrollbar and narrow the available space.
-      if (cards.getBoundingClientRect().width !== width) layoutCards();
       layoutObserver.observe(cards);
-      for (const card of cards.children) layoutObserver.observe(card, {box: 'border-box'});
+      for (const grid of cards.querySelectorAll('.idea-cards')) {
+        layoutObserver.observe(grid);
+        for (const card of grid.children) layoutObserver.observe(card, {box: 'border-box'});
+      }
     }
   }
 
@@ -289,7 +303,7 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
       editingId = null;
       deletingId = null;
       form.reset();
-      for (const {toggle} of categories) toggle.checked = true;
+      activeCategory = eventCategory;
       showPast.checked = false;
       detail.close();
       detailContent.replaceChildren();
@@ -309,6 +323,7 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
     form.reset();
     description.innerHTML = idea ? renderDescription(idea.description) : '';
     descriptionRange = null;
+    form.elements.format.value = activeCategory;
     editingId = idea?.id ?? null;
     deleteFromEditor.hidden = !idea;
     $('ideaError').textContent = '';
@@ -343,7 +358,10 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
   }
 
   form.elements.format.onchange = syncEventDate;
-  for (const {toggle} of categories) toggle.onchange = render;
+  for (const {toggle, label} of categories) toggle.onclick = () => {
+    activeCategory = label;
+    render();
+  };
   showPast.onchange = render;
   retry.onclick = () => { if (account && !busy) void load(); };
   add.onclick = () => openEditor();
@@ -439,6 +457,7 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
       }
       if (getAccount() !== owner) return;
       rows = [...rows.filter(idea => idea.id !== saved.id), saved];
+      activeCategory = categoryOf(saved);
       editor.close();
       render();
       toast('Příspěvek byl uložen.');
