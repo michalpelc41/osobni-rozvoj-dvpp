@@ -187,13 +187,13 @@ header .account #identity{color:#307e72}
 .sectionhead nav{gap:0;min-width:0}
 .sectionhead .tab{padding-left:12px;padding-right:12px}
 .section-actions{display:flex;gap:16px;align-items:center;margin-left:auto;padding-bottom:6px}
-.section-actions :is(#addButton, #addIdea) {
+:is(#addButton, #addIdea) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 15px;
 }
-.section-actions button svg { width: 16px; height: 16px; flex: none; }
+:is(#addButton, #addIdea) svg { width: 16px; height: 16px; flex: none; }
 .brand-copy{color:#129783}
 .rich-editor{background:#fff;border:1px solid #d2dad3;border-radius:7px;padding:10px 11px;min-height:98.8px;max-height:350px;overflow-y:auto;margin-top:6px;color:var(--ink);font-size:13px;font-weight:400;outline-offset:3px}
 .rich-editor:empty:before{content:attr(data-placeholder);color:#757575;pointer-events:none}
@@ -547,7 +547,7 @@ body:not(.signed-out) {
 }
 
 #ideas {
-  padding-top: 20px;
+  padding-top: 0;
 }
 
 .idea-filters {
@@ -761,19 +761,20 @@ body:not(.signed-out) {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 16px 0 8px;
+  margin: 0 0 4px;
+  min-height: 44px;
   font-size: 24px;
 }
 #ideasTitle svg { width: 24px; height: 24px; flex: none; }
 .ideas-intro {
-  width: 100%;
+  width: calc(100% - 32px);
   max-width: 803px;
-  margin: 0 0 16px;
-  padding: 12px 16px;
+  margin: 0 0 0 32px;
+  padding: 0;
   font-size: 15.1px;
   font-weight: 500;
   color: #005842;
-  background: #e4f4f0;
+  background: transparent;
   border: 0;
 }
 
@@ -950,14 +951,15 @@ header .header-nav .tab.active {
   background: transparent;
   box-shadow: none;
   color: #000;
-  font-size: 14px;
+  font-size: 15.4px;
   font-weight: 600;
   white-space: nowrap;
 }
 header .header-nav .tab.active { color: #006b61; }
 header .header-nav .tab:is(:hover, :focus-visible) { color: #018b82; background: transparent; }
-header .account { margin-inline-start: 10px; flex: none; }
-.sectionhead--actions { justify-content: flex-end; margin-top: 0; }
+header .account { margin-inline-start: 28px; flex: none; }
+.sectionhead--actions { justify-content: space-between; margin-top: 0; min-height: 44px; }
+.sectionhead--actions .section-actions { margin-inline-start: auto; padding-bottom: 0; }
 @media (max-width: 1250px) {
   header .header-nav { order: 5; flex-basis: 100%; margin-inline-start: 0; }
   header .account { margin-inline-start: auto; }
@@ -966,5 +968,19 @@ header .account { margin-inline-start: 10px; flex: none; }
   header { gap: 8px 12px; }
   header .account { width: 100%; flex-basis: 100%; margin-inline-start: 0; padding-bottom: 0; }
   header .header-nav { gap: 6px 16px; }
-  header .header-nav .tab { font-size: 13px; }
+  header .header-nav .tab, header .header-nav .tab.active { font-size: 14.3px; }
+}
+
+/* Align the inspiration intro with the heading text, beside the add action. */
+.ideas-section-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 20px; }
+.ideas-heading-copy { flex: 1; min-width: 0; }
+.ideas-section-header > #addIdea { flex: none; margin-top: 0; white-space: nowrap; }
+.page-section-title { display: flex; align-items: center; gap: 8px; margin: 0; min-height: 44px; font-size: 24px; }
+.page-section-title svg { width: 24px; height: 24px; flex: none; }
+header .account #identity > span { font-weight: 400; }
+header .header-nav .tab svg { width: 18.7px; height: 18.7px; }
+@media (max-width: 650px) {
+  .ideas-section-header { flex-direction: column; gap: 12px; }
+  .ideas-section-header > #addIdea { margin-inline-start: 32px; }
+  .sectionhead--actions { gap: 12px; }
 }
