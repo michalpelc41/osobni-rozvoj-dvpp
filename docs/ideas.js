@@ -244,7 +244,7 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
       <div class="cardfoot"><div class="cardactions">
           <button type="button" data-edit-idea="${esc(idea.id)}" aria-label="Upravit příspěvek" title="Upravit příspěvek">${editIcon}</button>
       </div>
-      ${category.label === eventCategory && !elapsed ? `<button type="button" class="idea-plan" data-plan-idea="${esc(idea.id)}" aria-label="Naplánovat aktivitu: ${title}" title="Přidat tuto vzdělávací aktivitu do mé nástěnky">＋ Naplánovat</button>` : ''}
+      ${category.label === resourceCategory ? `<button type="button" class="idea-plan idea-take" data-plan-idea="${esc(idea.id)}" aria-label="Převzít do aktivit: ${title}" title="Přidat tento vzdělávací zdroj do mé nástěnky">+ Převzít</button>` : !elapsed ? `<button type="button" class="idea-plan" data-plan-idea="${esc(idea.id)}" aria-label="Naplánovat aktivitu: ${title}" title="Přidat tuto vzdělávací aktivitu do mé nástěnky">＋ Naplánovat</button>` : ''}
       </div>
     </article>`;
   }
@@ -371,8 +371,8 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
         .replace(/(?:<\/?(?:div|p|li)>)+/g, '\n').replaceAll('<br>', '\n');
       planActivity({
         title: idea.title,
-        activity_date: idea.event_date || '',
-        format: idea.format,
+        activity_date: categoryOf(idea) === eventCategory ? idea.event_date || '' : '',
+        format: idea.format === resourceCategory ? 'On-line zdroj' : idea.format,
         description: text.content.textContent.trim(),
         url: safeUrl(idea.url),
       });

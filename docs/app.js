@@ -1,4 +1,4 @@
-import {createIdeasBoard} from './ideas.js?v=card-space-v1';
+import {createIdeasBoard} from './ideas.js?v=take-resource-v1';
 import {createAttachmentController} from './attachments.js?v=20261106-attachments1';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -219,8 +219,9 @@ function openEditor(id, draft) {
   }
 
   if (draft) {
-    if ([...format.options].some(option => option.value === draft.format)) {
-      format.value = draft.format;
+    const draftFormat = formatLabel(draft.format);
+    if ([...format.options].some(option => option.value === draftFormat)) {
+      format.value = draftFormat;
     } else {
       const placeholder = new Option('Vyberte formu aktivity', '');
       placeholder.dataset.draftFormat = '';
