@@ -408,7 +408,7 @@ header > .brand { width: 99px; height: 99px; }
 header > .brand img { filter: contrast(1.5); }
 header .brand-copy { min-height: 99px; }
 header > .dvpp-mark { width: 53.24px; height: 53.24px; flex: none; color: var(--kcv-teal); }
-main { padding-top: 4px; }
+main { padding-top: 20px; }
 #addButton { background: var(--kcv-add-button); border-color: var(--kcv-add-button); color: #fff; }
 #addButton:hover { background: #000; border-color: #000; color: #fff; }
 .filters #reset { min-height: 43px; background: #000; border-color: #000; color: #fff; }
@@ -536,8 +536,8 @@ body:not(.signed-out) {
 
 #addIdea {
   border-radius: 0;
-  background: #245fa8;
-  border-color: #245fa8;
+  background: #09998D;
+  border-color: #09998D;
   font-weight: 500;
 }
 
@@ -823,7 +823,7 @@ body:not(.signed-out) {
   flex-direction: row;
   flex-wrap: wrap;
   gap: 0 15px;
-  margin: 0 0 0 32px;
+  margin: -4px 0 0 32px;
   padding: 0;
   font-size: 15.1px;
   font-weight: 500;
@@ -998,7 +998,7 @@ header .header-nav .tab svg { width: 18.7px; height: 18.7px; }
 
 .board-heading-copy { flex: 1; min-width: 0; }
 .sectionhead--actions { align-items: flex-start; }
-#board .toolbar { justify-content: flex-end; }
+#board .toolbar { justify-content: flex-start; }
 .board-summary > span { display: block; }
 
 #ideaPastFilter { padding-inline: 8px; }
