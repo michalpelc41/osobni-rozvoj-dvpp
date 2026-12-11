@@ -1,4 +1,4 @@
-<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Sdílený prostor garantů DVPP pro plánování a reflexi osobního rozvoje."><title>KCV · Osobní rozvoj DVPP</title><link rel="stylesheet" href="style.css?v=take-labels-v1"></head><body class="signed-out"><div id="loginPattern" aria-hidden="true"></div>
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Sdílený prostor garantů DVPP pro plánování a reflexi osobního rozvoje."><title>KCV · Osobní rozvoj DVPP</title><link rel="stylesheet" href="style.css?v=shared-resource-order-v1"></head><body class="signed-out"><div id="loginPattern" aria-hidden="true"></div>
 <header><div class="brand"><img src="assets/kcv-logo.png" alt="KCV" width="99" height="99"></div><svg class="dvpp-mark" viewBox="0 0 48 48" role="img" aria-label="DVPP"><path d="M4 24h40M14 6.68l20 34.64M14 41.32l20-34.64" transform="rotate(-12 24 24)" fill="none" stroke="currentColor" stroke-width="6"/></svg><div class="brand-copy"><h1>Osobní rozvoj DVPP</h1><p>Společný prostor pro plánování, sdílení a reflexi</p></div><nav class="header-nav" aria-label="Přehledy"><button class="tab active" data-tab="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 3v18M8 9h13M8 15h13"/></svg><span>Nástěnka aktivit</span></button><button class="tab" data-tab="ideas" aria-controls="ideas" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 5.8 1.8.8M5 1l1.2 2M19 1l-1.2 2M23 5.8l-1.9.8"/><path d="M9 19v2a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-2c0-1 .4-2 1.7-3.2a7 7 0 1 0-9.4 0C8.6 17 9 18 9 19Zm0 0h6m-3 0v-6m-2-2a2 2 0 0 0 4 0"/></svg><span>Nástěnka inspirací</span></button><button class="tab" data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1v20a2 2 0 0 0 2 2h20M7 19v-7m4 7V7m4 12v-7m4 7V7"/></svg><span>Statistiky</span></button></nav><div class="account"><span id="identity" hidden></span><button id="authButton" class="quiet" hidden>Přihlásit se</button></div></header>
 <main hidden><div id="notice" class="notice"></div>
 
@@ -17,6 +17,7 @@
     <label id="ideaPastFilter" class="idea-toggle"><input type="checkbox" id="showPastIdeas"> Zobrazit i proběhlé akce</label>
   </div>
   <p id="ideasStatus" role="status"></p>
+  <p id="resourceOrderStatus" class="resource-order-status" role="status" hidden></p>
   <button id="retryIdeas" type="button" hidden>Zkusit znovu</button>
   <div id="ideaCards" class="idea-boards" hidden></div>
 </section>
@@ -118,4 +119,4 @@
 <div class="auth-footer"><button type="button" class="auth-link" id="cancelRecovery">Zpět k přihlášení</button></div>
 </section></div></form></dialog>
 <dialog id="confirmDelete"><h2>Smazat aktivitu?</h2><p>Aktivita i její reflexe budou trvale odstraněny.</p><div class="actions"><button class="quiet" data-close="confirmDelete">Zrušit</button><button id="deleteConfirmed" class="danger">Smazat aktivitu</button></div></dialog>
-<div id="toast" role="status" hidden></div><script src="config.js"></script><script type="module" src="app.js?v=take-labels-v1"></script></body></html>
+<div id="toast" role="status" hidden></div><script src="config.js"></script><script type="module" src="app.js?v=shared-resource-order-v1"></script></body></html>

@@ -1,4 +1,4 @@
-import {createIdeasBoard} from './ideas.js?v=take-labels-v1';
+import {createIdeasBoard} from './ideas.js?v=shared-resource-order-v1';
 import {createAttachmentController} from './attachments.js?v=20261106-attachments1';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

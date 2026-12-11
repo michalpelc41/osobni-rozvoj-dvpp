@@ -7,6 +7,7 @@ const categoryOf = idea => eventFormats.has(idea.format) ||
   (datedEventFormats.has(idea.format) && idea.event_date) ? eventCategory : resourceCategory;
 
 const storageKey = 'dvpp-demo-ideas';
+const orderStorageKey = 'dvpp-demo-resource-order';
 const documentIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 2h9l5 5v15H5V2Zm9 0v5h5M8 11h8M8 15h8M8 19h5"/></svg>';
 const editIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5-12 12-6 1 1-6Z"/><path d="m14 5 5 5"/></svg>';
 
@@ -43,6 +44,12 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
   let busy = false;
   let descriptionRange = null;
   let activeCategory = eventCategory;
+  let resourceOrder = [];
+  let orderRevision = 0;
+  let orderError = false;
+  let orderSaving = false;
+  let orderMessage = '';
+  let draggingId = null;
 
   function renderDescription(value) {
     return value.startsWith(richPrefix) ? cleanRichHtml(value.slice(richPrefix.length)) : esc(value);
@@ -140,6 +147,162 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
   const readRows = () => demo ? JSON.parse(localStorage.getItem(storageKey) || '[]') : loadRows();
   const newestFirst = (a, b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id);
 
+  function orderedResources() {
+    const positions = new Map(resourceOrder.map((id, index) => [id, index]));
+    return rows.filter(idea => categoryOf(idea) === resourceCategory).sort((a, b) => {
+      const first = positions.get(a.id), second = positions.get(b.id);
+      // New resources remain visible at the top until the next shared reorder.
+      if (first === undefined || second === undefined) {
+        if (first === undefined && second === undefined) return newestFirst(a, b);
+        return first === undefined ? -1 : 1;
+      }
+      return first - second;
+    });
+  }
+
+  async function readResourceOrder() {
+    let result;
+    if (demo) {
+      result = JSON.parse(localStorage.getItem(orderStorageKey) || '{"resource_ids":[],"revision":0}');
+    } else {
+      const response = await getDb().from('dvpp_resource_order')
+        .select('resource_ids, revision').eq('id', true).single();
+      if (response.error) throw response.error;
+      result = response.data;
+    }
+    if (!Array.isArray(result?.resource_ids) || !result.resource_ids.every(id => typeof id === 'string') ||
+        !Number.isInteger(result.revision) || result.revision < 0) throw Error('Neplatné pořadí.');
+    return {resource_ids: [...new Set(result.resource_ids)], revision: result.revision};
+  }
+
+  function canReorder() {
+    return Boolean(account && activeCategory === resourceCategory && !loading && !loadError &&
+      !orderError && !orderSaving && !busy);
+  }
+
+  function clearDrag() {
+    draggingId = null;
+    cards.querySelectorAll('[data-drop-side]').forEach(card => delete card.dataset.dropSide);
+    cards.querySelector('.idea-card--dragging')?.classList.remove('idea-card--dragging');
+  }
+
+  async function saveResourceOrder(ids, focusId) {
+    if (!canReorder()) return;
+    const owner = account, generation = request;
+    const previous = [...resourceOrder], revision = orderRevision;
+    const current = () => account === owner && getAccount() === owner && request === generation;
+    orderSaving = true;
+    orderMessage = '';
+    resourceOrder = ids;
+    clearDrag();
+    render();
+    try {
+      let saved;
+      if (demo) {
+        const latest = await readResourceOrder();
+        if (latest.revision !== revision) throw Object.assign(Error(), {code: 'ORDER_CONFLICT'});
+        saved = {resource_ids: ids, revision: revision + 1};
+        localStorage.setItem(orderStorageKey, JSON.stringify(saved));
+      } else {
+        const result = await getDb().from('dvpp_resource_order')
+          .update({resource_ids: ids, revision: revision + 1})
+          .eq('id', true).eq('revision', revision)
+          .select('resource_ids, revision').maybeSingle();
+        if (result.error) throw result.error;
+        if (!result.data) throw Object.assign(Error(), {code: 'ORDER_CONFLICT'});
+        saved = result.data;
+      }
+      if (!current()) return;
+      resourceOrder = saved.resource_ids;
+      orderRevision = saved.revision;
+      orderMessage = 'Společné pořadí bylo uloženo.';
+    } catch (error) {
+      if (!current()) return;
+      resourceOrder = previous;
+      if (error.code === 'ORDER_CONFLICT') {
+        try {
+          const latest = await readResourceOrder();
+          if (!current()) return;
+          resourceOrder = latest.resource_ids;
+          orderRevision = latest.revision;
+          orderMessage = 'Pořadí mezitím změnil někdo jiný. Načteno aktuální pořadí; přesuňte kartu znovu.';
+        } catch {
+          if (!current()) return;
+          orderError = true;
+          orderMessage = 'Aktuální pořadí se nepodařilo načíst. Zkuste nástěnku načíst znovu.';
+        }
+      } else orderMessage = 'Pořadí se nepodařilo uložit. Původní pořadí bylo obnoveno; zkuste přesun znovu.';
+      toast(orderMessage);
+    } finally {
+      if (current()) {
+        orderSaving = false;
+        render();
+        if (!section.hidden && activeCategory === resourceCategory) {
+          [...cards.querySelectorAll('[data-resource-id]')]
+            .find(card => card.dataset.resourceId === focusId)?.querySelector('.idea-reorder')?.focus();
+        }
+      }
+    }
+  }
+
+  function moveResource(id, targetId, after = false) {
+    if (!canReorder() || id === targetId) return;
+    const original = orderedResources().map(idea => idea.id);
+    if (!original.includes(id) || !original.includes(targetId)) return;
+    const next = original.filter(value => value !== id);
+    next.splice(next.indexOf(targetId) + Number(after), 0, id);
+    if (next.every((value, index) => value === original[index])) return;
+    void saveResourceOrder(next, id);
+  }
+
+  cards.addEventListener('dragstart', event => {
+    const handle = event.target.closest('.idea-reorder');
+    if (!handle || !canReorder() || !event.dataTransfer) { event.preventDefault(); return; }
+    draggingId = handle.closest('[data-resource-id]').dataset.resourceId;
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('application/x-dvpp-resource', draggingId);
+    event.dataTransfer.setData('text/plain', draggingId);
+    handle.closest('.idea-card').classList.add('idea-card--dragging');
+  });
+  cards.addEventListener('dragover', event => {
+    const target = event.target.closest('[data-resource-id]');
+    if (!draggingId || !canReorder() || !target || target.dataset.resourceId === draggingId) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+    cards.querySelectorAll('[data-drop-side]').forEach(card => delete card.dataset.dropSide);
+    const rect = target.getBoundingClientRect();
+    target.dataset.dropSide = event.clientX >= rect.left + rect.width / 2 ? 'after' : 'before';
+  });
+  cards.addEventListener('drop', event => {
+    const target = event.target.closest('[data-resource-id]');
+    if (!draggingId || !canReorder() || !target) { clearDrag(); return; }
+    event.preventDefault();
+    const id = draggingId, targetId = target.dataset.resourceId;
+    const rect = target.getBoundingClientRect();
+    const after = event.clientX >= rect.left + rect.width / 2;
+    clearDrag();
+    moveResource(id, targetId, after);
+  });
+  cards.addEventListener('dragend', clearDrag);
+  cards.addEventListener('keydown', event => {
+    const handle = event.target.closest('.idea-reorder');
+    if (!handle || !canReorder()) return;
+    const offsets = {ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1};
+    if (!(event.key in offsets)) return;
+    event.preventDefault();
+    const id = handle.closest('[data-resource-id]').dataset.resourceId;
+    const ids = orderedResources().map(idea => idea.id);
+    const index = ids.indexOf(id);
+    const target = index + offsets[event.key];
+    if (target >= 0 && target < ids.length) moveResource(id, ids[target], target > index);
+  });
+  window.addEventListener('storage', event => {
+    if (demo && event.key === orderStorageKey && account && !busy && !orderSaving && !section.hidden) void load();
+  });
+  window.addEventListener('focus', () => {
+    if (account && activeCategory === resourceCategory && !section.hidden && !busy && !orderSaving && !loading) void load();
+  });
+
   const earliestEventFirst = (a, b) =>
     (a.event_date || '9999-12-31').localeCompare(b.event_date || '9999-12-31') ||
     Number(!a.event_date) - Number(!b.event_date) || newestFirst(a, b);
@@ -188,10 +351,14 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
   }
 
   function render() {
-    add.disabled = !account || loading || loadError;
-    retry.hidden = !loadError;
+    add.disabled = !account || loading || loadError || orderSaving;
+    retry.hidden = !loadError && !(orderError && activeCategory === resourceCategory);
     const day = today();
     const isEvents = activeCategory === eventCategory;
+    $('resourceOrderStatus').hidden = isEvents || !account || loading || loadError;
+    $('resourceOrderStatus').textContent = orderSaving ? 'Ukládání společného pořadí…' : orderError
+      ? 'Společné pořadí se nepodařilo načíst. Zkuste nástěnku načíst znovu.'
+      : orderMessage || 'Pořadí zdrojů je společné. Karty přesunete tažením za úchyt nebo šipkami na klávesnici.';
     showPast.disabled = add.disabled;
     $('ideaPastFilter').hidden = !isEvents;
     for (const {toggle, label} of categories) {
@@ -222,7 +389,7 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
         (showPast.checked ? 'Akce s termínem' : 'Nadcházející akce') + '</h3>' + renderGrid(dated, true) + '</section>' : '') +
         (undated.length ? '<section class="idea-board-section" aria-labelledby="undatedIdeasTitle"><h3 id="undatedIdeasTitle" class="idea-board-heading">Bez termínu</h3>' +
         renderGrid(undated, true) + '</section>' : '');
-    } else cards.innerHTML = renderGrid(matching.sort(newestFirst));
+    } else cards.innerHTML = renderGrid(orderedResources());
     fitDescriptionPreviews();
   }
 
@@ -235,8 +402,11 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
     const eventDate = category.label === eventCategory ? idea.event_date : null;
     const elapsed = Boolean(eventDate && eventDate < day);
     const title = esc(idea.title);
+    const isResource = category.label === resourceCategory;
+    const reorderable = canReorder();
     const heading = `<button type="button" class="idea-title-button" data-detail-idea="${esc(idea.id)}" aria-label="Zobrazit popis: ${title}" aria-haspopup="dialog" aria-controls="ideaDetail">${title}</button>`;
-    return `<article class="card idea-card${elapsed ? ' idea-card--elapsed' : ''}">
+    return `<article class="card idea-card${elapsed ? ' idea-card--elapsed' : ''}${isResource ? ' idea-card--reorderable' : ''}"${isResource ? ' data-resource-id="' + esc(idea.id) + '"' : ''}>
+      ${isResource ? `<button type="button" class="idea-reorder" draggable="${reorderable}" ${reorderable ? '' : 'disabled'} aria-label="Přesunout kartu: ${title}" aria-describedby="resourceOrderStatus" title="Přetáhnout pro změnu pořadí; klávesnicí použijte šipky"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="8" cy="5" r="1.5"/><circle cx="16" cy="5" r="1.5"/><circle cx="8" cy="12" r="1.5"/><circle cx="16" cy="12" r="1.5"/><circle cx="8" cy="19" r="1.5"/><circle cx="16" cy="19" r="1.5"/></svg></button>` : ''}
       <h3>${heading}</h3>
       ${renderCategory(category.label)}
       ${eventDate ? `<time class="meta-item idea-date" datetime="${esc(eventDate)}">${calendarIcon}<span>${esc(date(eventDate))}</span>${elapsed ? '<span class="idea-elapsed">proběhlo</span>' : ''}</time>` : ''}
@@ -250,29 +420,30 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
   }
 
   async function load() {
+    if (orderSaving) return;
+    clearDrag();
     const revision = ++request;
     const owner = account;
     loading = true;
     loadError = false;
+    orderMessage = '';
     render();
-    try {
-      const result = await readRows();
-      if (revision === request && getAccount() === owner) rows = result;
-    } catch {
-      if (revision === request && getAccount() === owner) {
-        rows = [];
-        loadError = true;
-      }
-    } finally {
-      if (revision === request && getAccount() === owner) {
-        loading = false;
-        render();
-      }
+    const [content, order] = await Promise.allSettled([Promise.resolve().then(readRows), readResourceOrder()]);
+    if (revision !== request || getAccount() !== owner) return;
+    if (content.status === 'fulfilled') rows = content.value;
+    else { rows = []; loadError = true; }
+    orderError = order.status !== 'fulfilled';
+    if (!orderError) {
+      resourceOrder = order.value.resource_ids;
+      orderRevision = order.value.revision;
     }
+    loading = false;
+    render();
   }
 
   function show(visible) {
     const opening = visible && section.hidden;
+    if (!visible) clearDrag();
     section.hidden = !visible;
     $('activityFilters').hidden = visible;
     $('addButton').hidden = visible;
@@ -289,6 +460,12 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
       deletingId = null;
       form.reset();
       activeCategory = eventCategory;
+      clearDrag();
+      resourceOrder = [];
+      orderRevision = 0;
+      orderSaving = false;
+      orderError = false;
+      orderMessage = '';
       showPast.checked = false;
       detail.close();
       detailContent.replaceChildren();
@@ -298,12 +475,12 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
       $('deleteIdeaName').textContent = '';
     }
     if (!visible) return;
-    if (account && (opening || accountChanged) && !busy) void load();
+    if (account && (opening || accountChanged) && !busy && !orderSaving) void load();
     else render();
   }
 
   function openEditor(idea) {
-    if (!account || busy || loading) return;
+    if (!account || busy || loading || orderSaving) return;
     form.reset();
     description.innerHTML = idea ? renderDescription(idea.description) : '';
     descriptionRange = null;
@@ -326,6 +503,10 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
     form.inert = value;
     save.disabled = value;
     confirmDelete.disabled = value;
+    for (const handle of cards.querySelectorAll('.idea-reorder')) {
+      handle.disabled = !canReorder();
+      handle.draggable = canReorder();
+    }
   }
 
   for (const dialog of [editor, deleteDialog]) {
@@ -343,6 +524,7 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
 
   form.elements.format.onchange = syncEventDate;
   for (const {toggle, label} of categories) toggle.onclick = () => {
+    clearDrag();
     activeCategory = label;
     render();
   };
@@ -351,7 +533,7 @@ export function createIdeasBoard({getAccount, getDb, loadRows, demo, esc, safeUr
   add.onclick = () => openEditor();
   cards.addEventListener('click', event => {
     const button = event.target.closest('button');
-    if (!button || !account || busy || loading) return;
+    if (!button || !account || busy || loading || orderSaving) return;
     const idea = rows.find(row => row.id === (button.dataset.detailIdea ?? button.dataset.planIdea ?? button.dataset.editIdea));
     if (!idea) return;
     if (button.dataset.detailIdea) {
