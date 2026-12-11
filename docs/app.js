@@ -1,3 +1,4 @@
+import {createWorkspaceHub} from './workspace-hub.js?v=workspace-hub-v1';
 import {createIdeasBoard} from './ideas.js?v=shared-resource-order-v1';
 import {createAttachmentController} from './attachments.js?v=20261106-attachments1';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -118,6 +119,7 @@ function syncAuthView(){
  const signedOut=!user||recoveryMode;
  syncRecoveryFields();
  document.body.classList.toggle('signed-out',signedOut);
+ workspaceHub.sync(user?.id, !signedOut);
  $('main').hidden=signedOut;
  $('#authButton').hidden=signedOut;
  $('#identity').hidden=signedOut;
@@ -160,7 +162,7 @@ function renderBoardSummary(list) {
 }
 function render(){
  syncAuthView();
- ideas.show(tab === 'ideas');
+ ideas.show(workspaceHub.isCurrent('development') && tab === 'ideas');
  $('#boardHeadingRow').hidden = tab === 'ideas';
  $('#boardTitle').hidden = tab !== 'board';
  $('#boardSummary').hidden = tab !== 'board';
@@ -498,4 +500,5 @@ const ideas = createIdeasBoard({
   cleanRichHtml: html => cleanReflectionHtml(html, true),
   planActivity: draft => openEditor(undefined, draft),
 });
+const workspaceHub = createWorkspaceHub({esc, onChange: () => { tab = 'board'; render(); }});
 init();

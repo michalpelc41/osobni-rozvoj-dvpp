@@ -1,6 +1,6 @@
 import {createIdeasBoard} from './ideas.js';
 const $=id=>document.getElementById(id);
-document.querySelector('main').hidden=false;document.body.classList.remove('signed-out');$('notice').hidden=true;
+document.querySelector('main').hidden=false;document.getElementById('developmentApp').hidden=false;document.body.classList.remove('signed-out');$('notice').hidden=true;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pause=()=>new Promise(r=>setTimeout(r,70));
 const check=(v,m)=>{if(!v)throw Error(m)};

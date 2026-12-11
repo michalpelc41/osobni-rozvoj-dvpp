@@ -36,3 +36,11 @@ Build není nutný. Font Sora a jeho OFL licence jsou ve složce `docs/fonts/`, 
 Soukromý bucket `dvpp-reflections` a metadata `dvpp_attachments` jsou definované v `supabase/attachments.sql`. Schválení členové týmu mohou soubory stahovat, autor je může přidávat a mazat. Nahrávání probíhá při uložení aktivity, nejdříve v den absolvování. Limit je 5 souborů po 20 MiB; maximální počet se ověřuje pod zámkem aktivity i v databázi. Soubory se mažou přes Storage API před odstraněním metadat a aktivity. Soukromé soubory se stahují s přihlášením, bez veřejných URL. Ukázkový režim drží přílohy v paměti stránky.
 
 Ověření: `node tests/attachments.cjs`, `node tests/detail.cjs`. RLS ověřeno v transakci vrácené přes ROLLBACK: týmové čtení, zákaz zápisu/mazání jinému garantovi, limit 5 příloh a vlastníkovo mazání.
+
+### Rozcestník týmového prostoru
+
+Po přihlášení i po obnovení stránky se nejprve zobrazí rozcestník. Blok **Osobní rozvoj DVPP** otevírá stávající aplikaci; blok **Porady DVPP** je zatím označený jako připravovaný. Z otevřené aplikace vede tlačítko **Zpět na rozcestník**.
+
+Přehled bloků je v `docs/workspace-hub.js` v poli `workspaceSections`. Nový blok přidejte jako další položku s unikátním `id`, názvem, popisem a ikonou. Připravovaná sekce má `available: false`; při zprovoznění nastavte `available: true` a `view` na ID jejího kontejneru v HTML. Otevírání bloků, společné přihlášení a návrat na rozcestník obsluhuje stejný řadič.
+
+Ověření rozcestníku: `node tests/workspace-hub.cjs` (vyžaduje Chrome, případně cestu v `CHROME_BIN`).

@@ -16,6 +16,7 @@ function setup(updateUser = async () => ({error: null})) {
  const context = {
   $, $$: selector => selector.includes('input') ? [selector.includes('login') ? loginInput : recoveryInput] : [],
   user: null, signingOut: false, recoveryMode: false, recoveryReady: false, recoverySaving: false,
+  workspaceHub: {sync(){}},
   recoveryStorageKey: 'recovery-test', authInitialized: false,
   sessionStorage: {setItem: (k,v) => storage.set(k,v), removeItem: k => storage.delete(k)},
   document: {body: {classList: {toggle(){}}}},

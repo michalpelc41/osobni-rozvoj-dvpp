@@ -1,0 +1,61 @@
+setTimeout(async () => {
+  const $ = id => document.getElementById(id);
+  const check = (condition, message) => { if (!condition) throw Error(message); };
+  const pause = () => new Promise(resolve => setTimeout(resolve, 100));
+  const hubVisible = () => !$('workspaceHub').hidden && $('developmentApp').hidden && document.querySelector('.header-nav').hidden;
+  try {
+    $('notice').hidden = true;
+    check(hubVisible(), 'signed-in landing is the hub');
+    check(!$('auth').open && !document.querySelector('main').hidden, 'signed-in page visible');
+    check($('workspaceCards').children.length === 2, 'two section blocks');
+    check(document.querySelector('[data-workspace="development"]').textContent.includes('Osobní rozvoj DVPP'), 'development block');
+    const meetings = document.querySelector('[data-workspace-coming="meetings"]');
+    check(meetings.textContent.includes('Porady DVPP') && meetings.textContent.includes('Připravujeme'), 'meetings is coming soon');
+    check(meetings.tagName === 'ARTICLE' && !meetings.querySelector('button, a'), 'coming-soon section is not a dead link');
+    check(document.querySelector('header h1').textContent === 'Týmový prostor DVPP', 'shared header branding');
+
+    document.querySelector('[data-workspace="development"]').click();
+    check(!$('developmentApp').hidden && $('workspaceHub').hidden, 'development opens current application');
+    check(!document.querySelector('.header-nav').hidden && !$('workspaceNavigation').hidden, 'development navigation and return');
+    check(document.activeElement === $('boardTitle'), 'section heading receives focus');
+    check(document.querySelector('header h1').textContent === 'Osobní rozvoj DVPP', 'development branding retained');
+    $('search').value = 'AI'; $('search').dispatchEvent(new Event('input'));
+    document.querySelector('[data-tab="stats"]').click();
+    check(!$('stats').hidden && $('board').hidden, 'statistics still work');
+    document.querySelector('[data-tab="ideas"]').click(); await pause();
+    check(!$('ideas').hidden && !$('addIdea').hidden, 'inspiration board still works');
+    $('addIdea').click(); check($('ideaEditor').open, 'inspiration editor still opens');
+    document.querySelector('[data-close="ideaEditor"]').click();
+    $('backToHub').click();
+    check(hubVisible() && document.activeElement === $('hubTitle'), 'return to hub with focus');
+    meetings.click(); check(hubVisible(), 'coming-soon block does not navigate');
+    document.querySelector('[data-workspace="development"]').click();
+    check(!$('board').hidden && $('search').value === 'AI', 'return preserves activity filters');
+
+    window.__hubTest.auth('TOKEN_REFRESHED', {user: {id: 'demo-me'}});
+    check(!$('developmentApp').hidden, 'token refresh keeps chosen section');
+    await window.__hubTest.load();
+    check(!$('developmentApp').hidden, 'data refresh keeps chosen section');
+    window.__hubTest.auth('SIGNED_IN', {user: {id: 'demo-me'}});
+    check(!$('developmentApp').hidden, 'repeated sign-in event keeps chosen section');
+    window.__hubTest.auth('SIGNED_IN', {user: {id: 'demo-2'}});
+    check(hubVisible(), 'different account starts at the hub');
+    await window.__hubTest.load();
+    document.querySelector('[data-workspace="development"]').click();
+    window.__hubTest.auth('SIGNED_OUT', null);
+    check(document.querySelector('main').hidden && $('workspaceHub').hidden && $('developmentApp').hidden, 'sign-out hides both areas');
+    check($('auth').open, 'sign-out returns to login');
+    document.querySelector('[data-workspace="development"]').click();
+    check($('developmentApp').hidden, 'cannot enter module signed out');
+    window.__hubTest.auth('SIGNED_IN', {user: {id: 'demo-me'}}); await window.__hubTest.load();
+    check(hubVisible(), 'next login starts at hub');
+    document.querySelector('[data-workspace="development"]').click();
+    window.__hubTest.sync('demo-me', false);
+    check($('workspaceHub').hidden && $('developmentApp').hidden, 'recovery mode hides workspace content');
+    window.__hubTest.sync('demo-me', true);
+    check(hubVisible(), 'recovery returns to hub');
+    if (new URLSearchParams(location.search).get('view') === 'development') document.querySelector('[data-workspace="development"]').click();
+    check(document.documentElement.scrollWidth <= innerWidth, 'responsive layout');
+    document.body.dataset.qa = 'PASS hub landing, planned section, development navigation, preserved filters, session refresh, account change and sign-out';
+  } catch (error) { document.body.dataset.qa = 'FAIL ' + error.message; }
+}, 1200);
