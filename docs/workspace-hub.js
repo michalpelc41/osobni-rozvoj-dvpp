@@ -3,7 +3,7 @@ export const workspaceSections = [
   {
     id: 'development',
     title: 'Osobní rozvoj DVPP',
-    description: 'Plánování aktivit, inspirace a reflexe vašeho profesního rozvoje.',
+    description: 'Plánování rozvojových aktivit, inspirace a reflexe našeho profesního rozvoje.',
     subtitle: 'Společný prostor pro plánování, sdílení a reflexi',
     view: 'developmentApp',
     available: true,

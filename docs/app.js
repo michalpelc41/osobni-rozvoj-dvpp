@@ -1,4 +1,4 @@
-import {createWorkspaceHub} from './workspace-hub.js?v=workspace-hub-v1';
+import {createWorkspaceHub} from './workspace-hub.js?v=workspace-hub-polish-v1';
 import {createIdeasBoard} from './ideas.js?v=shared-resource-order-v1';
 import {createAttachmentController} from './attachments.js?v=20261106-attachments1';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];

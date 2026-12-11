@@ -985,20 +985,18 @@ header .account { margin-inline-start: 28px; flex: none; }
 /* Align the inspiration intro with the heading text, beside the add action. */
 .ideas-section-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 20px; }
 .ideas-heading-copy { flex: 1; min-width: 0; }
-.ideas-section-header > #addIdea { flex: none; margin-top: -4px; white-space: nowrap; }
 .page-section-title { display: flex; align-items: center; gap: 8px; margin: 0; min-height: 44px; font-size: 24px; }
 .page-section-title svg { width: 24px; height: 24px; flex: none; }
 header .account #identity > span { font-weight: 400; }
 header .header-nav .tab svg { width: 18.7px; height: 18.7px; }
 @media (max-width: 650px) {
   .ideas-section-header { flex-direction: column; gap: 12px; }
-  .ideas-section-header > #addIdea { margin-inline-start: 32px; margin-top: 0; }
   .sectionhead--actions { gap: 12px; }
 }
 
 .board-heading-copy { flex: 1; min-width: 0; }
 .sectionhead--actions { align-items: flex-start; }
-#board .toolbar { justify-content: flex-start; }
+#board .toolbar { justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .board-summary > span { display: block; }
 
 #ideaPastFilter { padding-inline: 8px; }
@@ -1069,7 +1067,7 @@ button.workspace-card:hover { border-color: #09998d; background: #fff; box-shado
 .workspace-icon svg { width: 30px; height: 30px; }
 .workspace-card-title { font-size: 24px; line-height: 1.3; font-weight: 700; }
 button.workspace-card:hover .workspace-card-title { color: #006b61; }
-.workspace-card-description { font-size: 14px; line-height: 1.6; max-width: 42ch; }
+.workspace-card-description { margin-top: -8px; font-size: 15px; line-height: 1.6; font-weight: 500; color: #18958B; max-width: 42ch; }
 .workspace-card-action { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; font-size: 14px; font-weight: 600; color: #006b61; }
 .workspace-card-action svg { width: 18px; height: 18px; }
 .workspace-card--coming .workspace-icon { background: #f0f3f5; color: #52616a; }
@@ -1085,3 +1083,9 @@ button.workspace-card:hover .workspace-card-title { color: #006b61; }
   .workspace-card { padding: 22px; min-height: 250px; gap: 14px; }
   .workspace-card-title { font-size: 22px; }
 }
+
+/* Keep creation actions next to each board's display controls. */
+#board .toolbar > .section-actions { margin-inline-start: auto; padding-bottom: 0; }
+.ideas-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+.ideas-toolbar .idea-filters { margin-bottom: 0; }
+.ideas-toolbar > #addIdea { flex: none; margin-inline-start: auto; white-space: nowrap; }
