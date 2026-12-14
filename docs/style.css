@@ -343,6 +343,18 @@ header .account #identity { color: var(--ink); }
   border-radius: 0;
   min-height: 43px;
 }
+/* Normalize Safari's native menu sizing while keeping native select behavior. */
+.filters select {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 43px;
+  padding: 10px 36px 10px 11px;
+  line-height: 21px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23333' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  background-size: 16px 16px;
+}
 .filters label { font-size: 14.95px; color: #000; }
 #authForm label { font-size: 13px; }
 #addButton, .primary {
